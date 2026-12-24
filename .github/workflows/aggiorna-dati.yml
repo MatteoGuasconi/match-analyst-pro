@@ -1,0 +1,39 @@
+name: Aggiorna dati Serie A
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/aggiorna-dati.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scarica stagione corrente e precedente
+        run: |
+          mkdir -p data
+          Y=$(date +%Y); M=$(date +%-m)
+          if [ "$M" -lt 8 ]; then Y=$((Y-1)); fi
+          cod() { printf "%02d%02d" $(( $1 % 100 )) $(( ($1 + 1) % 100 )); }
+          scarica() {
+            if curl -fsSL --retry 3 -A "Mozilla/5.0" -o tmp.csv "https://www.football-data.co.uk/mmz4281/$1/I1.csv" && head -1 tmp.csv | grep -q "HomeTeam"; then
+              mv tmp.csv "data/$2"; echo "OK $1: $(wc -l < "data/$2") righe"
+            else
+              rm -f tmp.csv; echo "::warning::Stagione $1 non scaricata, tengo i dati vecchi"; return 1
+            fi
+          }
+          scarica "$(cod $((Y-1)))" precedente.csv || true
+          scarica "$(cod $Y)" corrente.csv || [ -f data/corrente.csv ]
+      - name: Salva se ci sono novita
+        run: |
+          git config user.name "aggiorna-dati"
+          git config user.email "actions@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || (git commit -m "Dati Serie A aggiornati" && git push)
