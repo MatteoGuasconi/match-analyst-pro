@@ -69,7 +69,8 @@ const STATS = {
   cartellini: { h: ['HY', 'HR'], a: ['AY', 'AR'] }
 };
 // K = prudenza (partite fittizie nella media), H = emivita in partite, phi = varianza/media
-const PARAMS = {"gol":{"K":5,"H":20,"phi":1,"phiT":1},"tiri":{"K":5,"H":10,"phi":1.26,"phiT":1.46},"sot":{"K":5,"H":10,"phi":1.14,"phiT":1.18},"corner":{"K":10,"H":20,"phi":1.17,"phiT":1.41},"cartellini":{"K":20,"H":10,"phi":1.06,"phiT":1}};
+// W = emivita del livello del campionato: segue le stagioni con piu o meno gol, tiri, cartellini
+const PARAMS = {"gol": {"K": 10, "H": 40, "W": 160, "phi": 1, "phiT": 1}, "tiri": {"K": 3, "H": 15, "W": 40, "phi": 1.25, "phiT": 1.45}, "sot": {"K": 5, "H": 30, "W": 40, "phi": 1.11, "phiT": 1.16}, "corner": {"K": 10, "H": 20, "phi": 1.17, "phiT": 1.41}, "cartellini": {"K": 20, "H": 20, "W": 40, "phi": 1.05, "phiT": 1}};
 
 function parseCSV(text) {
   const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
@@ -103,6 +104,7 @@ function expected(matches, stat, home, away, date, par) {
   const past = matches.filter(m => m.date < date && m.s[stat]);
   const recent = past.slice(-380);
   if (recent.length < 100) return null;
+  if (p.W) return expectedLivello(past, stat, home, away, p);
   let LH = 0, LA = 0;
   recent.forEach(m => { LH += m.s[stat][0]; LA += m.s[stat][1]; });
   LH /= recent.length; LA /= recent.length;
@@ -120,6 +122,38 @@ function expected(matches, stat, home, away, date, par) {
   };
   const H = strength(home), A = strength(away);
   return { lh: LH * H.att * A.def, la: LA * A.att * H.def, LH, LA, nH: H.n, nA: A.n };
+}
+
+// Come sopra, ma ogni partita si confronta con il livello del campionato in quel momento
+function expectedLivello(past, stat, home, away, p) {
+  const dt = Math.pow(0.5, 1 / p.H), dl = Math.pow(0.5, 1 / p.W), T = {};
+  const get = t => T[t] || (T[t] = { a: 0, d: 0, w: 0, n: 0 });
+  const up = (t, x, y) => { t.a = t.a * dt + x; t.d = t.d * dt + y; t.w = t.w * dt + 1; t.n++; };
+  // Livello di partenza: media delle prime 100 partite, altrimenti le prime giornate falsano tutto
+  const ini = past.slice(0, 100);
+  let sh = 0, sa = 0, w = ini.length;
+  ini.forEach(m => { sh += m.s[stat][0]; sa += m.s[stat][1]; });
+  for (let i = 0; i < past.length;) {
+    let j = i;
+    while (j < past.length && past[j].date === past[i].date) j++;
+    const bh = sh / w || 1, ba = sa / w || 1;
+    for (; i < j; i++) {
+      const m = past[i], [x, y] = m.s[stat];
+      up(get(m.home), x / bh, y / ba); up(get(m.away), y / ba, x / bh);
+      sh = sh * dl + x; sa = sa * dl + y; w = w * dl + 1;
+    }
+  }
+  const LH = sh / w, LA = sa / w, H = get(home), A = get(away), f = (t, k) => (t[k] + p.K) / (t.w + p.K);
+  return { lh: LH * f(H, 'a') * f(A, 'd'), la: LA * f(A, 'a') * f(H, 'd'), LH, LA, nH: H.n, nA: A.n };
+}
+
+// Quanto il motore ha sbagliato in media nelle ultime 160 partite (null se rientra nel caso)
+function scarto(matches, stat, date) {
+  const u = matches.filter(m => m.date < date && m.s[stat]).slice(-160), d = [];
+  for (const m of u) { const e = expected(matches, stat, m.home, m.away, m.date); if (e) d.push(m.s[stat][0] + m.s[stat][1] - e.lh - e.la); }
+  if (d.length < 100) return null;
+  const me = d.reduce((a, b) => a + b, 0) / d.length, es = Math.sqrt(d.reduce((a, b) => a + (b - me) ** 2, 0)) / d.length;
+  return Math.abs(me) > 2 * es ? me : null;
 }
 
 function lgamma(x) {
@@ -262,6 +296,8 @@ $('form').onsubmit = e => {
     if (arb !== 1) nomi.push('Severità arbitro ' + arb);
     mercato = `${dir} ${L} ${A.n.toLowerCase()}${lato === 'tot' ? '' : ' ' + (lato === 'casa' ? casa : tr)}`;
     auto = { stat: k, lato, dir, linea: L, casa, tr };
+    const sc0 = scarto(partite, k, data);
+    if (sc0 && (sc0 > 0) === (dir === 'Under')) avvisi.push(`Nelle ultime 160 partite ${A.n.toLowerCase()} in media ${sc0 > 0 ? 'sopra' : 'sotto'} la previsione di ${Math.abs(sc0).toFixed(2)} a partita. Diffida degli ${dir}.`);
     [[casa, ex.nH], [tr, ex.nA]].forEach(([n, c]) => { if (c < 10) avvisi.push(`${n}: ho solo ${c} partite, la stima è debole.`); });
   } else {
     const m = MAN[k], mu0 = +$('media').value * +$('min').value / 90 * +$('ratio').value * ($('arb') ? +$('arb').value || 1 : 1), mu = mu0 * (1 + sc.reduce((s, c) => s + c.x[1], 0));
