@@ -1,1111 +1,333 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Match Analyst Pro - Value Betting</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
-                    colors: {
-                        dark: '#080d17',
-                        card: '#0f172a',
-                        primary: '#eab308',
-                        primaryhover: '#facc15',
-                        success: '#10b981',
-                        danger: '#ef4444',
-                        warning: '#f59e0b',
-                        info: '#38bdf8',
-                        gray: {
-                            300: '#cbd5e1',
-                            400: '#94a3b8',
-                            500: '#64748b',
-                            600: '#475569',
-                            700: '#1e293b',
-                            800: '#0f172a',
-                            900: '#080d17',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body { font-family: 'Inter', sans-serif; background-color: #080d17; color: #f8fafc; }
-        .glass-panel { background: #0f172a; border: 1px solid #1e293b; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5); }
-        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: #080d17; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #334155; }
-        .tab-btn.active { border-bottom: 2px solid #eab308; color: #eab308; }
-        input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Match Analyst Pro</title>
+<style>
+:root{color-scheme:dark;--bg:#080d17;--card:#0f172a;--bd:#24324a;--tx:#f1f5f9;--mut:#9fb0c7;--pri:#eab308;--ok:#34d399;--ko:#f87171;--warn:#fbbf24}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5}
+.bar{max-width:1180px;margin:auto;padding:12px 16px 0;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between}
+h1{font-size:20px;margin:0}h1 b{color:var(--pri)}h2{font-size:17px;margin:0 0 14px}
+nav{display:flex;gap:4px}nav button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mut);padding:12px;font:inherit;font-weight:600;cursor:pointer}
+nav button.on{color:var(--pri);border-color:var(--pri)}
+main{max-width:1180px;margin:auto;padding:20px 16px 60px}
+.stato{font-size:13px;color:var(--mut);margin-bottom:16px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.stato.err{color:var(--warn)}
+.grid{display:grid;grid-template-columns:5fr 6fr;gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:20px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:14px}.full{grid-column:1/-1}
+label.l{display:block;font-size:13px;color:var(--mut);min-width:0}
+input,select{width:100%;margin-top:4px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:7px;padding:9px 10px;font:inherit;min-width:0}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+details{border:1px solid var(--bd);border-radius:8px;padding:10px 12px}summary{cursor:pointer;font-weight:600;font-size:14px}
+.ck{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:8px}.ck input{width:16px;height:16px;margin:2px 0 0;flex:none;accent-color:var(--pri)}
+.ckt{font-size:13px;font-weight:600;color:var(--pri);margin-top:12px}
+.btn{background:#1c2942;color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:9px 14px;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.btn.p{background:var(--pri);color:#111;border-color:var(--pri)}.btn.big{width:100%;padding:13px;font-size:16px}
+.ver{border-radius:10px;padding:16px;margin-bottom:16px;border:1px solid}.ver strong{display:block;font-size:22px}
+.ver.si{background:#0b2a25;border-color:var(--ok)}.ver.si strong{color:var(--ok)}.ver.no{background:#2b1620;border-color:var(--ko)}.ver.no strong{color:var(--ko)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:9px 8px;border-bottom:1px solid var(--bd);text-align:left;font-size:14px}th{color:var(--mut);font-weight:600;font-size:13px}
+.r{text-align:right}.wn{color:var(--warn);font-size:14px;margin:10px 0 0}.mu{color:var(--mut);font-size:13px}.ok{color:var(--ok)}.ko{color:var(--ko)}
+.scroll{overflow-x:auto}.scroll table{min-width:860px}.scroll select{width:auto;margin:0;padding:6px}.scroll input{width:76px;margin:0;padding:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;align-items:center}.row h2{margin:0;margin-right:auto}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px}.k .card{padding:16px}.k b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.bar{padding-top:10px}nav{width:100%}nav button{flex:1;padding:10px 4px}}
+</style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
+<header><div class="bar"><h1>Match Analyst <b>Pro</b></h1>
+<nav><button data-t="calc" class="on">Calcolatore</button><button data-t="reg">Registro</button><button data-t="kpi">KPI</button></nav></div></header>
+<main>
+<div class="stato" id="stato">Carico i dati...</div>
+<section id="v-calc"><div class="grid">
+<form class="card" id="form"><h2>La giocata</h2><div class="f">
+<label class="l full">Mercato<select id="mercato"></select></label>
+<div class="full" id="campi"></div>
+<label class="l">Quota<input id="quota" type="number" step="0.01" min="1.01" inputmode="decimal" placeholder="Es. 1.95" required></label>
+<label class="l">Bankroll (€)<input id="bank" type="number" step="0.01" min="1" inputmode="decimal" required></label>
+<div class="full" id="corr"></div>
+<button class="btn p big full">Calcola</button></div></form>
+<div class="card" id="out"><h2>Verdetto</h2><p class="mu">Scegli squadre, giocata e quota, poi premi Calcola.</p></div>
+</div></section>
+<section id="v-reg" hidden><div class="card"><div class="row"><h2>Registro</h2>
+<button class="btn" id="exp">Esporta backup</button><button class="btn" id="imp">Importa backup</button><input type="file" id="fimp" accept=".json,application/json" hidden></div>
+<div class="scroll"><table><thead><tr><th>Data</th><th>Partita</th><th>Giocata</th><th>Tipo</th><th class="r">Quota</th><th class="r">Stake</th><th>Chiusura</th><th>Esito</th><th class="r">P/L</th><th></th></tr></thead><tbody id="righe"></tbody></table></div>
+<p class="mu">I dati restano in questo browser. Esporta un backup ogni tanto.</p></div></section>
+<section id="v-kpi" hidden><div class="row"><h2>Risultati</h2><select id="filtro" style="width:auto;margin:0" aria-label="Tipo di giocate"><option>Tutte</option><option>Prova</option><option>Reale</option></select></div><div id="kpi"></div></section>
+<input type="file" id="fcsv" accept=".csv" multiple hidden>
+</main>
+<script>
+// ===== MOTORE =====
+const STATS = {
+  gol:        { h: ['FTHG'], a: ['FTAG'] },
+  tiri:       { h: ['HS'], a: ['AS'] },
+  sot:        { h: ['HST'], a: ['AST'] },
+  corner:     { h: ['HC'], a: ['AC'] },
+  cartellini: { h: ['HY', 'HR'], a: ['AY', 'AR'] }
+};
+// K = prudenza (partite fittizie nella media), H = emivita in partite, phi = varianza/media
+const PARAMS = {"gol":{"K":5,"H":20,"phi":1,"phiT":1},"tiri":{"K":5,"H":10,"phi":1.26,"phiT":1.46},"sot":{"K":5,"H":10,"phi":1.14,"phiT":1.18},"corner":{"K":10,"H":20,"phi":1.17,"phiT":1.41},"cartellini":{"K":20,"H":10,"phi":1.06,"phiT":1}};
 
-    <nav class="bg-card border-b border-gray-800 sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16">
-                <div class="flex items-center gap-3">
-                    <i class="fa-solid fa-chart-line text-primary text-2xl"></i>
-                    <div>
-                        <h1 class="text-xl font-bold tracking-tight">Match Analyst <span class="text-primary">Pro</span></h1>
-                    </div>
-                </div>
-                <div class="hidden md:flex space-x-4">
-                    <button onclick="switchTab('analisi')" id="tab-analisi" class="tab-btn active px-3 py-2 text-sm font-medium transition-colors hover:text-primary">Calcolatore Analisi</button>
-                    <button onclick="switchTab('registro')" id="tab-registro" class="tab-btn px-3 py-2 text-sm font-medium text-gray-400 transition-colors hover:text-primary">Registro Operativo</button>
-                    <button onclick="switchTab('kpi')" id="tab-kpi" class="tab-btn px-3 py-2 text-sm font-medium text-gray-400 transition-colors hover:text-primary">Dashboard KPI</button>
-                </div>
-            </div>
-        </div>
-        <!-- Mobile Tabs -->
-        <div class="md:hidden flex overflow-x-auto border-t border-gray-800 custom-scrollbar">
-            <button onclick="switchTab('analisi')" id="mob-tab-analisi" class="tab-btn active flex-1 px-4 py-3 text-sm font-medium whitespace-nowrap">Calcolatore</button>
-            <button onclick="switchTab('registro')" id="mob-tab-registro" class="tab-btn flex-1 px-4 py-3 text-sm text-gray-400 font-medium whitespace-nowrap">Registro</button>
-            <button onclick="switchTab('kpi')" id="mob-tab-kpi" class="tab-btn flex-1 px-4 py-3 text-sm text-gray-400 font-medium whitespace-nowrap">KPI</button>
-        </div>
-    </nav>
+function parseCSV(text) {
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
+  if (!lines.length) return [];
+  const split = l => { const o = []; let c = '', q = false; for (const ch of l) { if (ch === '"') q = !q; else if (ch === ',' && !q) { o.push(c); c = ''; } else c += ch; } o.push(c); return o; };
+  const head = split(lines[0]).map(s => s.trim());
+  const num = v => (v === undefined || v.trim() === '' || isNaN(+v)) ? null : +v;
+  const out = [];
+  for (const l of lines.slice(1)) {
+    const c = split(l), r = {};
+    head.forEach((k, i) => r[k] = c[i]);
+    if (!r.HomeTeam || !r.AwayTeam || !r.Date || num(r.FTHG) === null || num(r.FTAG) === null) continue;
+    let d = r.Date.trim();
+    if (d.includes('/')) { const p = d.split('/'); d = `${p[2].length === 2 ? '20' + p[2] : p[2]}-${p[1].padStart(2, '0')}-${p[0].padStart(2, '0')}`; }
+    const m = { date: d, home: r.HomeTeam.trim(), away: r.AwayTeam.trim(), s: {} };
+    for (const k in STATS) {
+      const g = cols => { const v = cols.map(x => num(r[x])); return v.some(x => x === null) ? null : v.reduce((a, b) => a + b, 0); };
+      const h = g(STATS[k].h), a = g(STATS[k].a);
+      if (h !== null && a !== null) m.s[k] = [h, a];
+    }
+    const co = num(r['AvgC>2.5']), cu = num(r['AvgC<2.5']);
+    if (co && cu) m.closeOU = [co, cu];
+    out.push(m);
+  }
+  return out.sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0);
+}
 
-    <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
-        
-        <div id="view-analisi" class="block animate-fade-in">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                <!-- Inputs Form -->
-                <div class="lg:col-span-5 space-y-6">
-                    <div class="glass-panel p-6 rounded-xl shadow-lg">
-                        
-                        <h2 class="text-lg font-semibold mb-4 border-b border-gray-700 pb-2 flex items-center"><i class="fa-solid fa-list-check text-primary mr-2 w-5"></i>1. Dati Match</h2>
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs text-gray-400 mb-1">Squadra Casa</label>
-                                <input type="text" id="teamHome" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" placeholder="Es. Milan">
-                            </div>
-                            <div>
-                                <label class="block text-xs text-gray-400 mb-1">Squadra Trasferta</label>
-                                <input type="text" id="teamAway" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" placeholder="Es. Inter">
-                            </div>
-                            <div>
-                                <label class="block text-xs text-gray-400 mb-1">Competizione/Giornata</label>
-                                <input type="text" id="competition" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" placeholder="Es. Serie A G28">
-                            </div>
-                            <div>
-                                <label class="block text-xs text-gray-400 mb-1">Data e Ora</label>
-                                <input type="datetime-local" id="matchDate" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none text-gray-300">
-                            </div>
-                            <div class="col-span-2">
-                                <label class="block text-xs text-gray-400 mb-1">Arbitro Designato (Opzionale/Falli/Cartellini)</label>
-                                <input type="text" id="referee" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" placeholder="Es. Orsato">
-                            </div>
-                            <div class="col-span-2">
-                                <label class="block text-xs text-gray-400 mb-1">Formazioni Ufficiali e Infortunati</label>
-                                <textarea id="lineups" rows="3" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none custom-scrollbar" placeholder="Incolla qui formazioni e/o assenze rilevanti per il match."></textarea>
-                            </div>
-                        </div>
+// Gol/tiri/ecc. attesi usando SOLO le partite prima di "date"
+function expected(matches, stat, home, away, date, par) {
+  const p = par || PARAMS[stat];
+  const past = matches.filter(m => m.date < date && m.s[stat]);
+  const recent = past.slice(-380);
+  if (recent.length < 100) return null;
+  let LH = 0, LA = 0;
+  recent.forEach(m => { LH += m.s[stat][0]; LA += m.s[stat][1]; });
+  LH /= recent.length; LA /= recent.length;
+  const strength = (team) => {
+    let w = 1, att = p.K, def = p.K, tot = p.K, n = 0; const dec = Math.pow(0.5, 1 / p.H);
+    for (let i = past.length - 1; i >= 0 && n < 76; i--) {
+      const m = past[i], isH = m.home === team, isA = m.away === team;
+      if (!isH && !isA) continue;
+      const [h, a] = m.s[stat];
+      att += w * (isH ? h / LH : a / LA);
+      def += w * (isH ? a / LA : h / LH);
+      tot += w; w *= dec; n++;
+    }
+    return { att: att / tot, def: def / tot, n };
+  };
+  const H = strength(home), A = strength(away);
+  return { lh: LH * H.att * A.def, la: LA * A.att * H.def, LH, LA, nH: H.n, nA: A.n };
+}
 
-                        <h2 class="text-lg font-semibold mt-6 mb-4 border-b border-gray-700 pb-2 flex items-center"><i class="fa-solid fa-layer-group text-primary mr-2 w-5"></i>2. Modello & Statistiche</h2>
-                        
-                        <div class="mb-4">
-                            <label class="block text-xs text-gray-400 mb-1">Seleziona Protocollo Analitico</label>
-                            <select id="analysisModel" onchange="renderModelInputs()" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none font-bold text-primary">
-                                <option value="match_goals">Match Goals (Over/Under 2.5/1.5)</option>
-                                <option value="team_goals">Team Goals (Over 1.5 Squadra)</option>
-                                <option value="corners">Calci d'Angolo (Match/Team)</option>
-                                <option value="cards">Cartellini (Match/Team)</option>
-                                <option value="shots_match">Tiri Totali (Match)</option>
-                                <option value="sot_match">Tiri in Porta (Match Totali)</option>
-                                <option value="sot_team">Tiri in Porta (Squadra)</option>
-                                <option value="sot_player">Tiri in Porta (Singolo Giocatore)</option>
-                                <option value="fouls_player">Falli Commessi (Giocatore Serie A)</option>
-                                <option value="fouls_suffered">Falli Subiti (Giocatore Serie A)</option>
-                                <option value="saves">Over Parate (Portiere)</option>
-                            </select>
-                        </div>
+function lgamma(x) {
+  const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.001208650973866179, -0.000005395239384953];
+  let y = x, t = x + 5.5; t -= (x + 0.5) * Math.log(t); let s = 1.000000000190015;
+  for (const k of c) s += k / ++y;
+  return -t + Math.log(2.5066282746310005 * s / x);
+}
+function pmf(k, mu, phi) {
+  if (mu <= 0) return k === 0 ? 1 : 0;
+  if (!phi || phi <= 1.005) return Math.exp(-mu + k * Math.log(mu) - lgamma(k + 1));
+  const r = mu / (phi - 1), q = 1 / phi; // binomiale negativa
+  return Math.exp(lgamma(k + r) - lgamma(r) - lgamma(k + 1) + r * Math.log(q) + k * Math.log(1 - q));
+}
+function probOver(line, mu, phi) {
+  let s = 0; for (let k = 0; k <= Math.floor(line); k++) s += pmf(k, mu, phi);
+  return Math.min(1, Math.max(0, 1 - s));
+}
+// ===== FINE MOTORE =====
 
-                        <!-- Dynamic Inputs Container injected via JS -->
-                        <div id="dynamicModelInputs" class="mb-6"></div>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const eur = x => (x < 0 ? '-' : '') + '€ ' + Math.abs(x).toFixed(2);
+const pc = (x, d = 1) => (x * 100).toFixed(d) + '%';
+const itDate = d => d ? d.split('-').reverse().join('/') : '';
+const oggi = () => { const n = new Date(); n.setMinutes(n.getMinutes() - n.getTimezoneOffset()); return n.toISOString().slice(0, 10); };
+const leggi = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } };
+const scrivi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { alert('Il browser non riesce a salvare i dati. Esporta un backup.'); return false; } };
+const K_BETS = 'matchAnalystData_bets', K_CSV = 'matchAnalystData_partite', K_BANK = 'matchAnalystData_bankroll';
+const RAW = 'https://raw.githubusercontent.com/matteoguasconi/match-analyst-pro/main/data/';
 
-                        <h2 class="text-lg font-semibold mt-6 mb-4 border-b border-gray-700 pb-2 flex items-center"><i class="fa-solid fa-scale-balanced text-primary mr-2 w-5"></i>3. Esecuzione & Quote</h2>
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs text-gray-400 mb-1 text-warning font-semibold">Quota Esecuzione</label>
-                                <input type="number" step="0.01" id="quotaBook" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-warning outline-none" placeholder="Es. 1.95">
-                            </div>
-                            <div>
-                                <label class="block text-xs text-gray-400 mb-1" title="Solo per paragone visivo">Quota Sisal/AAMS (Ref)</label>
-                                <input type="number" step="0.01" id="quotaSisal" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" placeholder="Es. 1.85 (Opzionale)">
-                            </div>
-                            <div class="col-span-2">
-                                <label class="block text-xs text-gray-400 mb-1">Bankroll Attuale (€)</label>
-                                <input type="number" step="1" id="bankroll" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="1000">
-                            </div>
-                        </div>
+// chi: 'sua' = agisce sulla squadra stessa, 'avv' = sull'avversaria, 'match' = su entrambe
+const AUTO = {
+  gol: { n: 'Gol', tot: [0.5, 5.5, 2.5], sq: [0.5, 3.5, 1.5], c: [['Assenza punta titolare', -.12, 'sua'], ['Assenza difensore centrale', .07, 'avv'], ['Assenza portiere titolare', .08, 'avv'], ['Fatica, meno di 72 ore', -.04, 'sua']] },
+  corner: { n: "Calci d'angolo", tot: [6.5, 13.5, 9.5], sq: [2.5, 8.5, 4.5], c: [['Assenza ali titolari', -.08, 'sua'], ['Assenza terzini', -.05, 'sua'], ['Pioggia battente', .05, 'match'], ['Arbitro permissivo', .05, 'match'], ['Arbitro severo', -.05, 'match']] },
+  cartellini: { n: 'Cartellini', tot: [1.5, 7.5, 4.5], sq: [0.5, 4.5, 1.5], c: [['Derby o scontro salvezza', .15, 'match'], ['Partita senza motivazioni', -.10, 'match']] },
+  tiri: { n: 'Tiri totali', tot: [17.5, 33.5, 24.5], sq: [5.5, 20.5, 11.5], c: [['Meteo avverso', -.05, 'match'], ['Arbitro molto fiscale', -.05, 'match']] },
+  sot: { n: 'Tiri in porta', tot: [4.5, 13.5, 8.5], sq: [1.5, 8.5, 3.5], c: [['Assenza tiratore o regista', -.08, 'sua'], ['Fatica, meno di 72 ore', -.05, 'sua'], ['Meteo avverso', -.05, 'match']] }
+};
+const MAN = {
+  sot_player: { n: 'Tiri in porta giocatore', u: 'Tiri in porta', media: .8, l: [.5, 1.5], r: 'Ratio tiri in porta concessi avversario', c: [['Rigorista principale', .10], ['Punizioni dirette', .05], ['Avversario in blocco basso', -.08], ['Linea alta avversaria', .08], ['Fatica, meno di 72 ore', -.05], ['Avanzamento tattico', .10], ['Arretramento tattico', -.08], ['Assenza difensore diretto', .06]] },
+  fouls_player: { n: 'Falli commessi giocatore', u: 'Falli commessi', media: 1.2, l: [.5, 1.5, 2.5], r: 'Ratio falli subiti avversario diretto', ref: 1, c: [['Duello sulla fascia', .10], ['Mediano contro trequartista', .12], ['Pressing alto', .08], ['Blocco basso', -.10], ['Derby o scontro salvezza', .08], ['Fatica, meno di 72 ore', -.03]] },
+  fouls_suffered: { n: 'Falli subiti giocatore', u: 'Falli subiti', media: 1.8, l: [1.5, 2.5, 3.5], r: 'Ratio falli commessi avversario', ref: 1, c: [['Duello sulla fascia', .10], ['Squadra in blocco basso', .10], ['Derby o scontro salvezza', .08], ['Fatica, meno di 72 ore', -.03]] },
+  saves: { n: 'Parate portiere', u: 'Parate', media: 3.1, l: [2.5, 3.5, 4.5], r: 'Ratio tiri in porta avversario', c: [['Avversario ultra offensivo', .15], ['Propria difesa in blocco basso', -.10]] }
+};
+let partite = [], bets = leggi(K_BETS, []), ultima = null;
 
-                        <button onclick="runAnalysis()" class="mt-8 w-full bg-primary hover:bg-primaryhover text-[#080d17] font-bold py-3 px-4 rounded-lg transition-all shadow-[0_0_15px_rgba(234,179,8,0.2)] hover:shadow-[0_0_25px_rgba(234,179,8,0.4)] flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-microchip"></i> Calcola Value bet
-                        </button>
-                    </div>
-                </div>
+// ---------- dati ----------
+async function carica() {
+  const map = new Map(), add = l => l.forEach(m => map.set(m.home + '|' + m.away + '|' + m.date, m));
+  add(leggi(K_CSV, []));
+  for (const f of ['precedente.csv', 'corrente.csv']) for (const base of [RAW, 'data/']) {
+    try { const r = await fetch(base + f, { cache: 'no-cache' }); if (!r.ok) continue; const l = parseCSV(await r.text()); if (l.length) { add(l); break; } } catch {}
+  }
+  partite = [...map.values()].sort((a, b) => a.date < b.date ? -1 : 1);
+  statoDati(); chiudiAutomatiche(); campi(); registro(); kpi();
+}
+function statoDati() {
+  const s = $('stato'), last = partite.at(-1)?.date, btn = ' <button class="btn" id="bcsv" type="button">Carica CSV a mano</button>';
+  const gg = last ? Math.round((new Date(oggi()) - new Date(last)) / 864e5) : 0;
+  s.className = 'stato' + (!last || gg > 16 ? ' err' : '');
+  s.innerHTML = !last ? 'Nessun dato trovato. Su GitHub apri Actions e avvia "Aggiorna dati Serie A".' + btn
+    : `<span>Dati fino al <b>${itDate(last)}</b>, ${partite.length} partite.${gg > 16 ? ` Sono vecchi di ${gg} giorni: controlla l'aggiornamento su GitHub.` : ''}</span>` + (gg > 16 ? btn : '');
+  if ($('bcsv')) $('bcsv').onclick = () => $('fcsv').click();
+}
+$('fcsv').onchange = async e => {
+  let l = leggi(K_CSV, []); let n = 0;
+  for (const f of e.target.files) { const p = parseCSV(await f.text()); n += p.length; l = l.concat(p); }
+  e.target.value = '';
+  if (!n) return alert('Non trovo partite in questo file. Serve il CSV della Serie A di football-data.co.uk.');
+  scrivi(K_CSV, [...new Map(l.map(m => [m.home + m.away + m.date, m])).values()]); carica();
+};
+function squadre() {
+  const last = partite.at(-1)?.date; if (!last) return [];
+  const y = +last.slice(0, 4) - (+last.slice(5, 7) < 8 ? 1 : 0), s = new Set();
+  partite.filter(m => m.date >= y + '-08-01').forEach(m => { s.add(m.home); s.add(m.away); });
+  return [...s].sort();
+}
 
-                <div class="lg:col-span-7">
-                    <div class="glass-panel p-6 rounded-xl shadow-lg h-full flex flex-col relative">
-                        <div class="flex justify-between items-center border-b border-gray-700 pb-4 mb-4">
-                            <h2 class="text-lg font-semibold"><i class="fa-solid fa-terminal text-primary mr-2"></i>Terminale Operativo</h2>
-                            <button onclick="copyOutput()" id="copyBtn" class="text-xs bg-gray-700 hover:bg-gray-600 px-3 py-1.5 rounded transition-colors" style="display: none;">
-                                <i class="fa-regular fa-copy mr-1"></i> Copia Template
-                            </button>
-                        </div>
-                        
-                        <div id="resultsPlaceholder" class="flex-1 flex flex-col items-center justify-center text-gray-500 min-h-[400px] text-center px-4">
-                            <i class="fa-solid fa-print text-5xl mb-4 opacity-30"></i>
-                            <p class="max-w-md text-sm font-medium text-gray-400">Terminale in attesa di dati.</p>
-                            <p class="max-w-sm text-xs mt-2">Seleziona un modello, compila i dati tattici a sinistra e clicca su "Calcola".<br><br>Qui apparirà il referto matematico completo generato in automatico dall'algoritmo.</p>
-                        </div>
+// ---------- form ----------
+$('mercato').innerHTML = '<optgroup label="Squadra e partita (automatico)">' + Object.entries(AUTO).map(([k, v]) => `<option value="${k}">${v.n}</option>`).join('') +
+  '</optgroup><optgroup label="Giocatori (dati a mano)">' + Object.entries(MAN).map(([k, v]) => `<option value="${k}">${v.n}</option>`).join('') + '</optgroup>';
+$('bank').value = leggi(K_BANK, 1000);
+const opt = (a, sel) => a.map(x => `<option${x == sel ? ' selected' : ''}>${esc(x)}</option>`).join('');
+function campi() {
+  const k = $('mercato').value, A = AUTO[k], t = squadre(), old = { c: $('casa')?.value, t: $('trasf')?.value, d: $('data')?.value };
+  const sq = (id, lab, v) => `<label class="l">${lab}<select id="${id}" required><option value="">Scegli</option>${opt(t, v)}</select></label>`;
+  let h = '<div class="f">' + sq('casa', 'Casa', old.c) + sq('trasf', 'Trasferta', old.t) + `<label class="l full">Data partita<input type="date" id="data" value="${old.d || oggi()}" required></label>`;
+  if (A) h += `<label class="l full">Su chi<select id="lato"><option value="tot">Partita intera</option><option value="casa">Squadra di casa</option><option value="trasf">Squadra in trasferta</option></select></label>
+    <label class="l">Giocata<select id="dir"><option>Over</option><option>Under</option></select></label><label class="l">Linea<select id="linea"></select></label>` +
+    (k === 'cartellini' ? '<label class="l full">Severità arbitro (1 = media, 1.2 = severo)<input id="arb" type="number" step="0.01" min="0.5" max="2" value="1"></label>' : '');
+  else { const m = MAN[k]; h += `<label class="l full">Giocatore<input id="gioc" placeholder="Nome e cognome" required></label>
+    <label class="l">Media per 90 minuti<input id="media" type="number" step="0.01" min="0.01" value="${m.media}" required></label><label class="l">Minuti previsti<input id="min" type="number" min="1" max="120" value="90" required></label>
+    <label class="l">${m.r}<input id="ratio" type="number" step="0.01" min="0.1" value="1" required></label>${m.ref ? '<label class="l">Severità arbitro<input id="arb" type="number" step="0.01" min="0.5" max="2" value="1"></label>' : ''}
+    <label class="l full">Linea Over<select id="linea">${opt(m.l)}</select></label>`; }
+  $('campi').innerHTML = h + '</div>';
+  if (A) { const li = () => { const [a, b, d] = $('lato').value === 'tot' ? A.tot : A.sq, l = []; for (let x = a; x <= b; x++) l.push(x); $('linea').innerHTML = opt(l, d); }; $('lato').onchange = li; li(); }
+  $('casa').onchange = $('trasf').onchange = correttivi; correttivi();
+}
+function correttivi() {
+  const k = $('mercato').value, A = AUTO[k], c = (A || MAN[k]).c;
+  const box = (x, i, s) => `<label class="ck"><input type="checkbox" data-i="${i}" data-s="${s}"><span>${esc(x[0])} (${x[1] > 0 ? '+' : ''}${Math.round(x[1] * 100)}%${x[2] === 'avv' ? ' agli avversari' : ''})</span></label>`;
+  let h = '';
+  if (A) {
+    const sq = c.map((x, i) => [x, i]).filter(([x]) => x[2] !== 'match'), ma = c.map((x, i) => [x, i]).filter(([x]) => x[2] === 'match');
+    if (sq.length) for (const [s, n] of [['casa', $('casa').value || 'Casa'], ['trasf', $('trasf').value || 'Trasferta']]) h += `<div class="ckt">${esc(n)}</div>` + sq.map(([x, i]) => box(x, i, s)).join('');
+    if (ma.length) h += '<div class="ckt">Partita</div>' + ma.map(([x, i]) => box(x, i, 'match')).join('');
+  } else h = c.map((x, i) => box(x, i, 'g')).join('');
+  $('corr').innerHTML = `<details${$('corr').querySelector('details')?.open ? ' open' : ''}><summary>Correttivi: assenze e contesto</summary>${h}</details>`;
+}
+$('mercato').onchange = campi;
 
-                        <div id="resultsContent" class="hidden flex-1 flex flex-col gap-4 font-mono text-xs sm:text-sm overflow-y-auto custom-scrollbar pr-2 pb-16">
-                            <!-- JS Will Inject Content Here -->
-                        </div>
-                        
-                        <div id="quickAddContainer" class="absolute bottom-6 right-6 hidden">
-                            <button onclick="transferToRegister()" class="bg-success hover:bg-emerald-500 text-white shadow-lg px-4 py-2 rounded-full text-sm font-bold flex items-center gap-2 transition-transform transform hover:scale-105">
-                                <i class="fa-solid fa-plus"></i> Invia a Registro
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+// ---------- calcolo ----------
+function valuta(p, q) {
+  const edge = p - 1 / q, ev = p * q - 1;
+  let no = '';
+  if (q < 1.7) no = 'Quota sotto 1.70: è fuori dalle tue regole.';
+  else if (ev <= 0) no = 'Il valore atteso è negativo.';
+  else if (edge < .03) no = 'Il vantaggio è sotto i 3 punti.';
+  const kelly = edge / (q - 1) / 2, stake = no ? 0 : Math.max(.01, Math.min(kelly, edge >= .07 ? .20 : .12));
+  return { p, edge, ev, no, kelly, stake };
+}
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const k = $('mercato').value, A = AUTO[k], q = +$('quota').value, bank = +$('bank').value, casa = $('casa').value, tr = $('trasf').value, data = $('data').value, L = +$('linea').value;
+  if (casa === tr) return alert('Casa e trasferta sono la stessa squadra.');
+  scrivi(K_BANK, bank);
+  const sc = [...$('corr').querySelectorAll('input:checked')].map(b => ({ x: (A || MAN[k]).c[b.dataset.i], s: b.dataset.s }));
+  const nomi = sc.map(({ x, s }) => x[0] + (s === 'casa' ? ' ' + casa : s === 'trasf' ? ' ' + tr : '')), avvisi = [];
+  let p0, p1, mercato, attesi, auto = null, lato = '';
+  if (A) {
+    const ex = expected(partite, k, casa, tr, data);
+    if (!ex) return alert('Non ho abbastanza partite prima di questa data.');
+    const arb = $('arb') ? +$('arb').value || 1 : 1; let mc = 1, mt = 1;
+    sc.forEach(({ x, s }) => { if (x[2] === 'match') { mc += x[1]; mt += x[1]; } else if ((x[2] === 'sua') === (s === 'casa')) mc += x[1]; else mt += x[1]; });
+    lato = $('lato').value; const dir = $('dir').value, P = PARAMS[k];
+    const calc = (a, b) => { const mu = lato === 'tot' ? a + b : lato === 'casa' ? a : b, o = probOver(L, mu, lato === 'tot' ? P.phi : P.phiT); return [dir === 'Over' ? o : 1 - o, mu]; };
+    p0 = calc(ex.lh, ex.la)[0]; const f = calc(ex.lh * mc * arb, ex.la * mt * arb); p1 = f[0];
+    attesi = `${casa} ${(ex.lh * mc * arb).toFixed(2)}, ${tr} ${(ex.la * mt * arb).toFixed(2)}`;
+    if (arb !== 1) nomi.push('Severità arbitro ' + arb);
+    mercato = `${dir} ${L} ${A.n.toLowerCase()}${lato === 'tot' ? '' : ' ' + (lato === 'casa' ? casa : tr)}`;
+    auto = { stat: k, lato, dir, linea: L, casa, tr };
+    [[casa, ex.nH], [tr, ex.nA]].forEach(([n, c]) => { if (c < 10) avvisi.push(`${n}: ho solo ${c} partite, la stima è debole.`); });
+  } else {
+    const m = MAN[k], mu0 = +$('media').value * +$('min').value / 90 * +$('ratio').value * ($('arb') ? +$('arb').value || 1 : 1), mu = mu0 * (1 + sc.reduce((s, c) => s + c.x[1], 0));
+    p0 = probOver(L, mu0, 1); p1 = probOver(L, mu, 1); attesi = mu.toFixed(2); mercato = `Over ${L} ${m.u.toLowerCase()} ${$('gioc').value.trim()}`;
+    avvisi.push('Mercato giocatore: la stima dipende dai numeri che inserisci e non è stata testata.');
+  }
+  const b = valuta(p0, q), v = valuta(p1, q);
+  if (!v.no && b.no) avvisi.unshift('Senza correttivi sarebbe NO BET: questa giocata nasce solo dalle tue spunte.');
+  if (v.edge >= .15) avvisi.unshift('Vantaggio enorme: di solito è un errore. Ricontrolla quota, linea e formazioni.');
+  ultima = { date: data, match: casa + ' vs ' + tr, market: mercato, quota: q, stake: +(v.stake * bank).toFixed(2), stake2: +(Math.min(v.stake, .02) * bank).toFixed(2), p: p1, p0, corr: nomi, auto };
+  $('out').innerHTML = `<h2>${esc(ultima.match)}</h2><div class="ver ${v.no ? 'no' : 'si'}"><strong>${v.no ? 'NO BET' : 'BET'}</strong>${v.no ? v.no : `Stake ${pc(v.stake)}: <b>${eur(ultima.stake)}</b>`}</div>
+  <table><tr><td>Giocata</td><td class="r">${esc(mercato)}</td></tr><tr><td>Valori attesi</td><td class="r">${esc(attesi)}</td></tr>
+  <tr><td>Probabilità solo dati</td><td class="r">${pc(p0)}</td></tr>${nomi.length ? `<tr><td>Probabilità con correttivi</td><td class="r"><b>${pc(p1)}</b></td></tr>` : ''}
+  <tr><td>Probabilità della quota ${q.toFixed(2)}</td><td class="r">${pc(1 / q)}</td></tr><tr><td>Quota giusta</td><td class="r">${p1 > 0 ? (1 / p1).toFixed(2) : 'N.D.'}</td></tr>
+  <tr><td>Vantaggio</td><td class="r ${v.edge > 0 ? 'ok' : 'ko'}">${(v.edge * 100).toFixed(1)} punti</td></tr><tr><td>EV</td><td class="r ${v.ev > 0 ? 'ok' : 'ko'}">${pc(v.ev)}</td></tr></table>
+  ${avvisi.map(a => `<p class="wn">${esc(a)}</p>`).join('')}${v.no ? '' : '<div class="row" style="margin:16px 0 0"><button class="btn p" data-add="Prova">Registra come prova</button><button class="btn" data-add="Reale">Registra come reale</button></div>'}`;
+  $('out').querySelectorAll('[data-add]').forEach(x => x.onclick = () => { bets.unshift({ id: Date.now(), result: 'Attesa', tipo: x.dataset.add, ...ultima }); salva(); vai('reg'); });
+  if (innerWidth < 821) $('out').scrollIntoView({ behavior: 'smooth' });
+};
 
-        <div id="view-registro" class="hidden animate-fade-in">
-            <div class="glass-panel rounded-xl shadow-lg overflow-hidden flex flex-col h-[80vh]">
-                <div class="p-4 sm:p-6 border-b border-gray-700 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-card">
-                    <div>
-                        <h2 class="text-lg font-semibold"><i class="fa-solid fa-book-open text-primary mr-2"></i>Registro Operativo</h2>
-                        <p class="text-xs text-gray-400 mt-1">Traccia ogni scommessa. I dati restano salvati localmente nel tuo browser.</p>
-                    </div>
-                    <button onclick="openAddBetModal()" class="bg-primary hover:bg-primaryhover text-[#080d17] px-4 py-2 rounded text-sm font-bold transition-colors whitespace-nowrap">
-                        <i class="fa-solid fa-plus mr-1"></i> Registra Manualmente
-                    </button>
-                </div>
-                
-                <div class="flex-1 overflow-auto custom-scrollbar p-0">
-                    <table class="w-full text-left text-sm whitespace-nowrap">
-                        <thead class="bg-dark/80 sticky top-0 text-gray-400 text-xs uppercase z-10 backdrop-blur-md">
-                            <tr>
-                                <th class="px-4 py-3 font-medium">Data</th>
-                                <th class="px-4 py-3 font-medium">Match</th>
-                                <th class="px-4 py-3 font-medium">Mercato</th>
-                                <th class="px-4 py-3 font-medium text-center">Quota</th>
-                                <th class="px-4 py-3 font-medium text-center">Stake</th>
-                                <th class="px-4 py-3 font-medium">Esito</th>
-                                <th class="px-4 py-3 font-medium text-right">P&L</th>
-                                <th class="px-4 py-3 font-medium text-center">Azioni</th>
-                            </tr>
-                        </thead>
-                        <tbody id="betsTableBody" class="divide-y divide-gray-800 text-gray-300">
-                            <!-- Dynamic Bets List -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
+// ---------- registro ----------
+const pl = (b, s = b.stake) => b.result === 'Vinto' ? s * (b.quota - 1) : b.result === 'Perso' ? -s : 0;
+function salva() { bets.forEach(b => b.pl = pl(b)); scrivi(K_BETS, bets); chiudiAutomatiche(); registro(); kpi(); }
+function chiudiAutomatiche() {
+  let ch = false;
+  for (const b of bets) {
+    const a = b.auto; if (!a) continue;
+    const m = partite.find(m => m.home === a.casa && m.away === a.tr && Math.abs(new Date(m.date) - new Date(b.date)) <= 3 * 864e5); if (!m) continue;
+    if (b.result === 'Attesa' && !b.mano && m.s[a.stat]) { const [h, t] = m.s[a.stat], n = a.lato === 'tot' ? h + t : a.lato === 'casa' ? h : t; b.result = (n > a.linea) === (a.dir === 'Over') ? 'Vinto' : 'Perso'; b.pl = pl(b); ch = true; }
+    if (!b.chiusura && m.closeOU && a.stat === 'gol' && a.lato === 'tot' && a.linea === 2.5) { b.chiusura = m.closeOU[a.dir === 'Over' ? 0 : 1]; ch = true; }
+  }
+  if (ch) scrivi(K_BETS, bets);
+}
+function registro() {
+  $('righe').innerHTML = bets.map(b => `<tr data-id="${esc(b.id)}"><td>${esc(itDate(b.date))}</td><td>${esc(b.match)}</td><td>${esc(b.market)}${b.corr?.length ? `<div class="mu">${esc(b.corr.join(', '))}</div>` : ''}</td><td>${esc(b.tipo || 'Reale')}</td><td class="r">${(+b.quota).toFixed(2)}</td><td class="r">${eur(+b.stake)}</td>
+  <td><input type="number" step="0.01" min="1.01" class="ch" value="${esc(b.chiusura ?? '')}" aria-label="Quota di chiusura"></td><td><select class="es" aria-label="Esito">${opt(['Attesa', 'Vinto', 'Perso', 'Void'], b.result)}</select></td>
+  <td class="r ${pl(b) > 0 ? 'ok' : pl(b) < 0 ? 'ko' : ''}">${eur(pl(b))}</td><td><button class="btn del">Elimina</button></td></tr>`).join('') || '<tr><td colspan="10" class="mu">Nessuna giocata. Calcola un verdetto e registralo.</td></tr>';
+}
+$('righe').onchange = e => { const b = bets.find(x => x.id == e.target.closest('tr').dataset.id); if (e.target.matches('.es')) { b.result = e.target.value; b.mano = true; } else { const c = +e.target.value; b.chiusura = c > 1 ? c : null; } salva(); };
+$('righe').onclick = e => { if (!e.target.matches('.del')) return; const id = e.target.closest('tr').dataset.id; if (e.target.dataset.ok) { bets = bets.filter(x => x.id != id); salva(); } else { e.target.dataset.ok = 1; e.target.textContent = 'Sicuro?'; } };
+$('exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(bets, null, 1)], { type: 'application/json' })); a.download = `backup-match-analyst-${oggi()}.json`; a.click(); };
+$('imp').onclick = () => $('fimp').click();
+$('fimp').onchange = async e => {
+  try { const l = JSON.parse(await e.target.files[0].text()); if (!Array.isArray(l) || !l.every(b => b.id && b.match && b.quota > 1 && b.stake >= 0)) throw 0; const m = new Map(bets.map(b => [b.id, b])); l.forEach(b => m.set(b.id, b)); bets = [...m.values()].sort((a, b) => b.id - a.id); salva(); alert(`Importate ${l.length} giocate.`); }
+  catch { alert('Questo file non è un backup valido.'); } e.target.value = '';
+};
 
-        <div id="view-kpi" class="hidden animate-fade-in">
-            <div class="mb-6">
-                <h2 class="text-2xl font-bold mb-2">Metriche di Sistema</h2>
-                <p class="text-sm text-gray-400">Valutazione oggettiva dell'edge reale basata sulle giocate chiuse.</p>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-                <div class="glass-panel p-6 rounded-xl border-t-2 border-primary relative overflow-hidden">
-                    <i class="fa-solid fa-money-bill-trend-up absolute -right-4 -bottom-4 text-7xl opacity-5 text-primary"></i>
-                    <p class="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-1">ROI % Totale</p>
-                    <div class="flex items-end gap-2">
-                        <h3 id="kpi-roi" class="text-3xl font-bold">0.00%</h3>
-                    </div>
-                    <p class="text-xs text-gray-500 mt-2">Profitto Netto / Vol. Scommesso</p>
-                </div>
-
-                <div class="glass-panel p-6 rounded-xl border-t-2 border-purple-500 relative overflow-hidden">
-                    <i class="fa-solid fa-bullseye absolute -right-4 -bottom-4 text-7xl opacity-5 text-purple-500"></i>
-                    <p class="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-1">Win Rate</p>
-                    <div class="flex items-end gap-2">
-                        <h3 id="kpi-winrate" class="text-3xl font-bold">0.0%</h3>
-                    </div>
-                    <p class="text-xs text-gray-500 mt-2">Percentuale di successo</p>
-                </div>
-
-                <div class="glass-panel p-6 rounded-xl border-t-2 border-emerald-500 relative overflow-hidden">
-                    <i class="fa-solid fa-scale-balanced absolute -right-4 -bottom-4 text-7xl opacity-5 text-emerald-500"></i>
-                    <p class="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-1">Yield / Scommessa</p>
-                    <div class="flex items-end gap-2">
-                        <h3 id="kpi-yield" class="text-3xl font-bold">€0.00</h3>
-                    </div>
-                    <p class="text-xs text-gray-500 mt-2">Valore assoluto medio generato</p>
-                </div>
-
-                <div class="glass-panel p-6 rounded-xl border-t-2 border-gray-500 relative overflow-hidden">
-                    <i class="fa-solid fa-database absolute -right-4 -bottom-4 text-7xl opacity-5 text-gray-500"></i>
-                    <p class="text-xs text-gray-400 font-semibold uppercase tracking-wider mb-1">Volume Campione</p>
-                    <div class="flex items-end gap-2">
-                        <h3 id="kpi-count" class="text-3xl font-bold">0</h3>
-                        <span class="text-xs text-gray-500 mb-1">Trades</span>
-                    </div>
-                    <p class="text-xs text-gray-500 mt-2">Significatività statistica</p>
-                </div>
-            </div>
-        </div>
-
-    </main>
-
-    <div id="addBetModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden z-[100] flex items-center justify-center p-4 opacity-0 transition-opacity">
-        <div class="bg-card border border-gray-700 rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden transform scale-95 transition-transform" id="addBetModalContent">
-            <div class="px-6 py-4 border-b border-gray-700 flex justify-between items-center bg-dark/50">
-                <h3 class="font-bold text-lg text-gray-100">Registra Operazione</h3>
-                <button onclick="closeAddBetModal()" class="text-gray-400 hover:text-white transition-colors"><i class="fa-solid fa-xmark text-xl"></i></button>
-            </div>
-            <div class="p-6 max-h-[80vh] overflow-y-auto custom-scrollbar">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 text-sm">
-                    <div>
-                        <label class="block text-gray-400 mb-1">Data</label>
-                        <input type="date" id="m_date" class="w-full bg-dark border border-gray-700 rounded p-2 focus:border-primary outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-gray-400 mb-1">Match (Casa vs Trasferta)</label>
-                        <input type="text" id="m_match" class="w-full bg-dark border border-gray-700 rounded p-2 focus:border-primary outline-none" placeholder="Es. Roma vs Lazio">
-                    </div>
-                    <div>
-                        <label class="block text-gray-400 mb-1">Mercato (Es. Over 2.5)</label>
-                        <input type="text" id="m_market" class="w-full bg-dark border border-gray-700 rounded p-2 focus:border-primary outline-none" placeholder="Es. Over 2.5">
-                    </div>
-                    
-                    <div class="col-span-1 md:col-span-2 border-t border-gray-800 my-2"></div>
-                    
-                    <div>
-                        <label class="block text-gray-400 mb-1 text-warning font-semibold">Quota Esecuzione</label>
-                        <input type="number" step="0.01" id="m_quota" class="w-full bg-dark border border-gray-700 rounded p-2 focus:border-warning outline-none" placeholder="Es. 1.95">
-                    </div>
-                    <div>
-                        <label class="block text-gray-400 mb-1">Importo Scommesso (€)</label>
-                        <input type="number" step="0.1" id="m_stake" class="w-full bg-dark border border-gray-700 rounded p-2 focus:border-primary outline-none" placeholder="Es. 25">
-                    </div>
-                    <div>
-                        <label class="block text-gray-400 mb-1">Esito</label>
-                        <select id="m_result" class="w-full bg-dark border border-gray-700 rounded p-2 focus:border-primary outline-none font-bold">
-                            <option value="Attesa" class="text-warning">In Attesa...</option>
-                            <option value="Vinto" class="text-success">Vinto (+)</option>
-                            <option value="Perso" class="text-danger">Perso (-)</option>
-                            <option value="Void" class="text-gray-400">Void (Rimborso)</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="mt-6 flex justify-end gap-3 pt-4 border-t border-gray-700">
-                    <button onclick="closeAddBetModal()" class="px-4 py-2 text-sm text-gray-400 hover:text-white transition-colors">Annulla</button>
-                    <button onclick="saveBet()" class="bg-primary hover:bg-primaryhover text-[#080d17] px-6 py-2 rounded text-sm font-bold transition-colors shadow-lg shadow-yellow-500/20">Salva nel Registro</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        let state = {
-            bets: JSON.parse(localStorage.getItem('matchAnalystData_bets')) || []
-        };
-
-        let lastOutputText = "";
-        let currentAnalysisCache = null;
-
-        window.onload = () => {
-            const now = new Date();
-            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-            document.getElementById('matchDate').value = now.toISOString().slice(0,16);
-            
-            renderModelInputs(); 
-            renderBetsTable();
-            updateKPIs();
-        };
-
-        // --- MATH & STATS FUNCTIONS ---
-        function factorial(n) {
-            if (n === 0 || n === 1) return 1;
-            let result = 1;
-            for (let i = 2; i <= n; i++) result *= i;
-            return result;
-        }
-
-        function poisson(k, lambda) {
-            return Math.exp(-lambda) * Math.pow(lambda, k) / factorial(k);
-        }
-
-        function poissonCDF(k, lambda) {
-            let sum = 0;
-            for (let i = 0; i <= k; i++) sum += poisson(i, lambda);
-            return sum;
-        }
-
-        // --- STREAMING_CHUNK:Dynamic UI Generation for Models... ---
-        function renderModelInputs() {
-            const model = document.getElementById('analysisModel').value;
-            const container = document.getElementById('dynamicModelInputs');
-            let html = '';
-
-            if (model === 'match_goals') {
-                html = `
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="col-span-2">
-                            <label class="block text-xs text-gray-400 mb-1">Linea di Mercato</label>
-                            <select id="marketType" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none">
-                                <option value="over25">Over 2.5</option>
-                                <option value="under25">Under 2.5</option>
-                                <option value="over15">Over 1.5</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">λ Casa (xG Normalizzato)</label>
-                            <input type="number" step="0.01" id="xgHome" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="1.50">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">λ Trasferta (xG Normalizzato)</label>
-                            <input type="number" step="0.01" id="xgAway" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="1.20">
-                        </div>
-                    </div>`;
-            } else if (model === 'team_goals') {
-                html = `
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="col-span-1">
-                            <label class="block text-xs text-gray-400 mb-1">Squadra Analizzata</label>
-                            <select id="dyn_team" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none text-white">
-                                <option value="Casa">Squadra Casa</option>
-                                <option value="Trasferta">Squadra Trasferta</option>
-                            </select>
-                        </div>
-                        <div class="col-span-1">
-                            <label class="block text-xs text-gray-400 mb-1">Linea di Mercato</label>
-                            <select id="marketType" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none">
-                                <option value="1">Over 1.5 (Team Goals)</option>
-                                <option value="0">Over 0.5 (Team Goals)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">Media Gol Fatti Squadra</label>
-                            <input type="number" step="0.01" id="dyn_base" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="1.60">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">Ratio Subiti Avversario</label>
-                            <input type="number" step="0.01" id="dyn_ratio" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="1.0" placeholder="1.0 = Media">
-                        </div>
-                        <div class="col-span-2 bg-dark/50 p-3 rounded border border-gray-800">
-                            <label class="block text-xs font-bold text-gray-300 mb-2">Correttivi Tattici (Protocollo Over 1.5 Team)</label>
-                            <div class="grid grid-cols-2 gap-2 text-xs">
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.08" class="mod-check form-checkbox text-primary"> <span>Modulo Iper-Offensivo (+8%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.10" class="mod-check form-checkbox text-primary"> <span>Pressing Alto (+10%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.12" class="mod-check form-checkbox text-primary"> <span>Contropiede vs Linea Alta (+12%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.10" class="mod-check form-checkbox text-primary"> <span>Low Block Avversario (-10%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.07" class="mod-check form-checkbox text-primary"> <span>Assenza DC Avv (+7%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.08" class="mod-check form-checkbox text-primary"> <span>Assenza Portiere Avv (+8%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.12" class="mod-check form-checkbox text-primary"> <span>Assenza Punta Titolare (-12%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.04" class="mod-check form-checkbox text-primary"> <span>Fatigue < 72h (-4%)</span></label>
-                            </div>
-                        </div>
-                    </div>`;
-            } else if (model === 'corners') {
-                html = `
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="col-span-1">
-                            <label class="block text-xs text-gray-400 mb-1">Squadra Analizzata</label>
-                            <select id="dyn_team" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none text-white">
-                                <option value="Match Totali">Match (Entrambe)</option>
-                                <option value="Squadra Casa">Squadra Casa</option>
-                                <option value="Squadra Trasferta">Squadra Trasferta</option>
-                            </select>
-                        </div>
-                        <div class="col-span-1">
-                            <label class="block text-xs text-gray-400 mb-1">Linea di Mercato</label>
-                            <select id="marketType" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none">
-                                <option value="8">Over 8.5</option>
-                                <option value="9">Over 9.5</option>
-                                <option value="10">Over 10.5</option>
-                                <option value="4">Over 4.5 (Singola Sq.)</option>
-                                <option value="5">Over 5.5 (Singola Sq.)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">Media Corner Base (μ)</label>
-                            <input type="number" step="0.01" id="dyn_base" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="9.50">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">Ratio Concessione Avversario</label>
-                            <input type="number" step="0.01" id="dyn_ratio" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="1.0">
-                        </div>
-                        <div class="col-span-2 bg-dark/50 p-3 rounded border border-gray-800">
-                            <label class="block text-xs font-bold text-gray-300 mb-2">Correttivi Contestuali (Protocollo Corner)</label>
-                            <div class="grid grid-cols-2 gap-2 text-xs">
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.08" class="mod-check form-checkbox text-primary"> <span>Volume Cross > 20 (+8%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.10" class="mod-check form-checkbox text-primary"> <span>Tiri Bloccati Avv > 5 (+10%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.05" class="mod-check form-checkbox text-primary"> <span>Arbitro Permissivo (+5%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.05" class="mod-check form-checkbox text-primary"> <span>Arbitro Severo (-5%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.05" class="mod-check form-checkbox text-primary"> <span>Pioggia Battente (+5%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.03" class="mod-check form-checkbox text-primary"> <span>Campo Largo > 68m (+3%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.10" class="mod-check form-checkbox text-primary"> <span>Modulo Ultra-Difensivo (-10%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.08" class="mod-check form-checkbox text-primary"> <span>Assenza Ali Titolari (-8%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.05" class="mod-check form-checkbox text-primary"> <span>Assenza Terzini (-5%)</span></label>
-                            </div>
-                        </div>
-                    </div>`;
-            } else if (model === 'cards') {
-                html = `
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="col-span-1">
-                            <label class="block text-xs text-gray-400 mb-1">Squadra Analizzata</label>
-                            <select id="dyn_team" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none text-white">
-                                <option value="Match Totali">Match (Entrambe)</option>
-                                <option value="Squadra Casa">Squadra Casa</option>
-                                <option value="Squadra Trasferta">Squadra Trasferta</option>
-                            </select>
-                        </div>
-                        <div class="col-span-1">
-                            <label class="block text-xs text-gray-400 mb-1">Linea di Mercato</label>
-                            <select id="marketType" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none">
-                                <option value="3">Over 3.5</option>
-                                <option value="4">Over 4.5</option>
-                                <option value="5">Over 5.5</option>
-                                <option value="6">Over 6.5</option>
-                                <option value="1">Over 1.5 (Singola Sq.)</option>
-                                <option value="2">Over 2.5 (Singola Sq.)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">Media Cartellini Base</label>
-                            <input type="number" step="0.01" id="dyn_base" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="4.50">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">Ratio Severità Arbitro</label>
-                            <input type="number" step="0.01" id="dyn_ratio" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="1.0" placeholder="Es. 1.2 severo">
-                        </div>
-                        <div class="col-span-2 bg-dark/50 p-3 rounded border border-gray-800">
-                            <label class="block text-xs font-bold text-gray-300 mb-2">Correttivi Contestuali (Cartellini)</label>
-                            <div class="grid grid-cols-2 gap-2 text-xs">
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.15" class="mod-check form-checkbox text-primary"> <span>Derby / Scontro Salvezza (+15%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.10" class="mod-check form-checkbox text-primary"> <span>Squadre con Stile Aggressivo (+10%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.10" class="mod-check form-checkbox text-primary"> <span>Match senza motivazioni (-10%)</span></label>
-                            </div>
-                        </div>
-                    </div>`;
-            } else if (model === 'shots_match') {
-                html = `
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="col-span-2">
-                            <label class="block text-xs text-gray-400 mb-1">Linea di Mercato (Inserimento Manuale)</label>
-                            <input type="number" step="0.5" id="marketType" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" placeholder="Es. 24.5">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">Media Tiri Fatti - Casa</label>
-                            <input type="number" step="0.01" id="dyn_base_H" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="13.50">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">Media Tiri Fatti - Trasferta</label>
-                            <input type="number" step="0.01" id="dyn_base_A" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="11.50">
-                        </div>
-                        <div class="col-span-2 bg-dark/50 p-3 rounded border border-gray-800">
-                            <label class="block text-xs font-bold text-gray-300 mb-2">Correttivi Contestuali (Tiri Totali Match)</label>
-                            <div class="grid grid-cols-2 gap-2 text-xs">
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.10" class="mod-check form-checkbox text-primary"> <span>Ritmo Alto / Box-to-Box (+10%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.08" class="mod-check form-checkbox text-primary"> <span>Entrambe in Low Block (-8%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.05" class="mod-check form-checkbox text-primary"> <span>Meteo Avverso/Pioggia (-5%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.05" class="mod-check form-checkbox text-primary"> <span>Arbitro molto fiscale (-5%)</span></label>
-                            </div>
-                        </div>
-                    </div>`;
-            } else if (model === 'sot_match') {
-                html = `
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="col-span-2">
-                            <label class="block text-xs text-gray-400 mb-1">Linea di Mercato</label>
-                            <select id="marketType" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none">
-                                <option value="7">Over 7.5</option>
-                                <option value="8">Over 8.5</option>
-                                <option value="9">Over 9.5</option>
-                                <option value="10">Over 10.5</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">Media SOT Fatti - Casa</label>
-                            <input type="number" step="0.01" id="dyn_base_H" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="4.50">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">Media SOT Fatti - Trasferta</label>
-                            <input type="number" step="0.01" id="dyn_base_A" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="3.80">
-                        </div>
-                        <div class="col-span-2 bg-dark/50 p-3 rounded border border-gray-800">
-                            <label class="block text-xs font-bold text-gray-300 mb-2">Correttivi Contestuali (SOT Match Totali)</label>
-                            <div class="grid grid-cols-2 gap-2 text-xs">
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.10" class="mod-check form-checkbox text-primary"> <span>Ritmo Alto / Box-to-Box (+10%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.08" class="mod-check form-checkbox text-primary"> <span>Entrambe in Low Block (-8%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.05" class="mod-check form-checkbox text-primary"> <span>Meteo Avverso/Pioggia (-5%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.08" class="mod-check form-checkbox text-primary"> <span>Assenza Tiratori Chiave (-8%)</span></label>
-                            </div>
-                        </div>
-                    </div>`;
-            } else if (model === 'sot_team') {
-                html = `
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="col-span-1">
-                            <label class="block text-xs text-gray-400 mb-1">Squadra Analizzata</label>
-                            <select id="dyn_team" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none text-white">
-                                <option value="Casa">Squadra Casa</option>
-                                <option value="Trasferta">Squadra Trasferta</option>
-                            </select>
-                        </div>
-                        <div class="col-span-1">
-                            <label class="block text-xs text-gray-400 mb-1">Linea di Mercato</label>
-                            <select id="marketType" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none">
-                                <option value="3">Over 3.5 (Team SOT)</option>
-                                <option value="4">Over 4.5 (Team SOT)</option>
-                                <option value="5">Over 5.5 (Team SOT)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">Media SOT Fatti (xS)</label>
-                            <input type="number" step="0.01" id="dyn_base" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="4.50">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">Ratio Concessione Avversario</label>
-                            <input type="number" step="0.01" id="dyn_ratio" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="1.0">
-                        </div>
-                        <div class="col-span-2 bg-dark/50 p-3 rounded border border-gray-800">
-                            <label class="block text-xs font-bold text-gray-300 mb-2">Correttivi Contestuali (Protocollo SOT Team)</label>
-                            <div class="grid grid-cols-2 gap-2 text-xs">
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.05" class="mod-check form-checkbox text-primary"> <span>Fatigue < 72h (-5%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.08" class="mod-check form-checkbox text-primary"> <span>Assenza Tiratore/Regista (-8%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.10" class="mod-check form-checkbox text-primary"> <span>Low Block Avversario (-10%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.08" class="mod-check form-checkbox text-primary"> <span>Linea Alta Avversaria (+8%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.06" class="mod-check form-checkbox text-primary"> <span>Dominio Possesso > 60% (+6%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.03" class="mod-check form-checkbox text-primary"> <span>Arbitro Severo (-3%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.05" class="mod-check form-checkbox text-primary"> <span>Meteo Avverso (-5%)</span></label>
-                            </div>
-                        </div>
-                    </div>`;
-            } else if (model === 'sot_player') {
-                html = `
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="col-span-1">
-                            <label class="block text-xs text-gray-400 mb-1">Nome Giocatore</label>
-                            <input type="text" id="dyn_player" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none text-white" placeholder="Es. L. Martinez">
-                        </div>
-                        <div class="col-span-1">
-                            <label class="block text-xs text-gray-400 mb-1">Linea di Mercato</label>
-                            <select id="marketType" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none">
-                                <option value="0">Over 0.5 (Player SOT)</option>
-                                <option value="1">Over 1.5 (Player SOT)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">Media Tiri in Porta/90m</label>
-                            <input type="number" step="0.01" id="dyn_base" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="0.80">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">Minuti Previsti in Campo</label>
-                            <input type="number" step="1" id="dyn_mins" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="90">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">Ratio SOT Concessi Avversario</label>
-                            <input type="number" step="0.01" id="dyn_ratio" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="1.0">
-                        </div>
-                        <div class="col-span-2 bg-dark/50 p-3 rounded border border-gray-800">
-                            <label class="block text-xs font-bold text-gray-300 mb-2">Correttivi Contestuali (Protocollo SOT Giocatori)</label>
-                            <div class="grid grid-cols-2 gap-2 text-xs">
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.10" class="mod-check form-checkbox text-primary"> <span>Rigorista Principale (+10%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.05" class="mod-check form-checkbox text-primary"> <span>Punizioni Dirette (+5%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.08" class="mod-check form-checkbox text-primary"> <span>Low Block Avversario (-8%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.08" class="mod-check form-checkbox text-primary"> <span>Linea Alta Avversaria (+8%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.05" class="mod-check form-checkbox text-primary"> <span>Fatigue < 72h (-5%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.10" class="mod-check form-checkbox text-primary"> <span>Avanzamento Tattico (+10%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.08" class="mod-check form-checkbox text-primary"> <span>Arretramento Tattico (-8%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.06" class="mod-check form-checkbox text-primary"> <span>Assenza Difensore Diretto (+6%)</span></label>
-                            </div>
-                        </div>
-                    </div>`;
-            } else if (model === 'fouls_player') {
-                html = `
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="col-span-1">
-                            <label class="block text-xs text-gray-400 mb-1">Nome Giocatore</label>
-                            <input type="text" id="dyn_player" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none text-white" placeholder="Es. T. Hernandez">
-                        </div>
-                        <div class="col-span-1">
-                            <label class="block text-xs text-gray-400 mb-1">Linea di Mercato</label>
-                            <select id="marketType" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none">
-                                <option value="0">Over 0.5 (Falli Commessi)</option>
-                                <option value="1">Over 1.5 (Falli Commessi)</option>
-                                <option value="2">Over 2.5 (Falli Commessi)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">Media Falli Commessi/90m</label>
-                            <input type="number" step="0.01" id="dyn_base" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="1.20">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">Minuti Previsti in Campo</label>
-                            <input type="number" step="1" id="dyn_mins" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="90">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">Ratio Falli Subiti Avv. Diretto</label>
-                            <input type="number" step="0.01" id="dyn_ratio" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="1.0">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">Ratio Severità Arbitro AIA</label>
-                            <input type="number" step="0.01" id="dyn_ref" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="1.0">
-                        </div>
-                        
-                        <div class="col-span-2 bg-dark/50 p-3 rounded border border-gray-800">
-                            <label class="block text-xs font-bold text-gray-300 mb-2">Correttivi Contestuali (Protocollo Falli Serie A)</label>
-                            <div class="grid grid-cols-2 gap-2 text-xs">
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.10" class="mod-check form-checkbox text-primary"> <span>Matchup Corsia Esterna (+10%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.12" class="mod-check form-checkbox text-primary"> <span>Mediano vs Trequartista (+12%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.08" class="mod-check form-checkbox text-primary"> <span>Pressing Alto (+8%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.10" class="mod-check form-checkbox text-primary"> <span>Low Block (-10%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.10" class="mod-check form-checkbox text-primary"> <span>Arbitro Severo (+10%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.10" class="mod-check form-checkbox text-primary"> <span>Arbitro Permissivo (-10%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.08" class="mod-check form-checkbox text-primary"> <span>Derby / Scontro Salvezza (+8%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.03" class="mod-check form-checkbox text-primary"> <span>Fatigue < 72h (-3%)</span></label>
-                            </div>
-                        </div>
-                    </div>`;
-            } else if (model === 'fouls_suffered') {
-                html = `
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="col-span-1">
-                            <label class="block text-xs text-gray-400 mb-1">Nome Giocatore</label>
-                            <input type="text" id="dyn_player" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none text-white" placeholder="Es. K. Kvaratskhelia">
-                        </div>
-                        <div class="col-span-1">
-                            <label class="block text-xs text-gray-400 mb-1">Linea di Mercato</label>
-                            <select id="marketType" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none">
-                                <option value="1">Over 1.5 (Falli Subiti)</option>
-                                <option value="2">Over 2.5 (Falli Subiti)</option>
-                                <option value="3">Over 3.5 (Falli Subiti)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">Media Falli Subiti/90m</label>
-                            <input type="number" step="0.01" id="dyn_base" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="1.80">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">Minuti Previsti in Campo</label>
-                            <input type="number" step="1" id="dyn_mins" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="90">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">Ratio Falli Commessi Avv.</label>
-                            <input type="number" step="0.01" id="dyn_ratio" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="1.0">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">Ratio Severità Arbitro AIA</label>
-                            <input type="number" step="0.01" id="dyn_ref" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="1.0">
-                        </div>
-                        
-                        <div class="col-span-2 bg-dark/50 p-3 rounded border border-gray-800">
-                            <label class="block text-xs font-bold text-gray-300 mb-2">Correttivi Contestuali (Falli Subiti)</label>
-                            <div class="grid grid-cols-2 gap-2 text-xs">
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.10" class="mod-check form-checkbox text-primary"> <span>Matchup Corsia Esterna (+10%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.10" class="mod-check form-checkbox text-primary"> <span>Squadra in Low Block (+10%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.10" class="mod-check form-checkbox text-primary"> <span>Arbitro Severo (+10%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.10" class="mod-check form-checkbox text-primary"> <span>Arbitro Permissivo (-10%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.08" class="mod-check form-checkbox text-primary"> <span>Derby / Scontro Salvezza (+8%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.03" class="mod-check form-checkbox text-primary"> <span>Fatigue < 72h (-3%)</span></label>
-                            </div>
-                        </div>
-                    </div>`;
-            } else if (model === 'saves') {
-                html = `
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="col-span-1">
-                            <label class="block text-xs text-gray-400 mb-1">Nome Portiere</label>
-                            <input type="text" id="dyn_player" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none text-white" placeholder="Es. M. Maignan">
-                        </div>
-                        <div class="col-span-1">
-                            <label class="block text-xs text-gray-400 mb-1">Linea di Mercato</label>
-                            <select id="marketType" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none">
-                                <option value="2">Over 2.5 (Parate)</option>
-                                <option value="3">Over 3.5 (Parate)</option>
-                                <option value="4">Over 4.5 (Parate)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">Media Parate/90m (Base)</label>
-                            <input type="number" step="0.01" id="dyn_base" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="3.10">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1" title="Ratio tiri in porta generati dall'attacco avversario">Ratio xSOT Avversario</label>
-                            <input type="number" step="0.01" id="dyn_ratio" class="w-full bg-dark border border-gray-700 rounded p-2 text-sm focus:border-primary outline-none" value="1.0" placeholder=">1.0 se attacco forte">
-                        </div>
-                        <div class="col-span-2 bg-dark/50 p-3 rounded border border-gray-800">
-                            <label class="block text-xs font-bold text-gray-300 mb-2">Correttivi Contestuali (Parate)</label>
-                            <div class="grid grid-cols-2 gap-2 text-xs">
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="0.15" class="mod-check form-checkbox text-primary"> <span>Avversario ultra-offensivo (+15%)</span></label>
-                                <label class="flex items-center space-x-2"><input type="checkbox" value="-0.10" class="mod-check form-checkbox text-primary"> <span>Propria Difesa in blocco basso (-10%)</span></label>
-                            </div>
-                        </div>
-                    </div>`;
-            }
-
-            container.innerHTML = html;
-        }
-
-        // --- STREAMING_CHUNK:Running Analysis and Math Engine... ---
-        function runAnalysis() {
-            const model = document.getElementById('analysisModel').value;
-            const quotaBook = parseFloat(document.getElementById('quotaBook').value);
-            const quotaSisal = parseFloat(document.getElementById('quotaSisal').value) || null;
-            const bankroll = parseFloat(document.getElementById('bankroll').value);
-
-            if (!quotaBook || isNaN(quotaBook) || !bankroll) {
-                alert("Inserisci Quota Esecuzione e Bankroll per procedere.");
-                return;
-            }
-
-            // Extract Target Name (Team or Player) to append to Market Name
-            let targetName = "";
-            if (document.getElementById('dyn_player')) {
-                targetName = " - " + (document.getElementById('dyn_player').value || "Giocatore/Portiere");
-            } else if (document.getElementById('dyn_team')) {
-                targetName = " (" + document.getElementById('dyn_team').value + ")";
-            }
-
-            const marketElement = document.getElementById('marketType');
-            let marketValue;
-            let mText = "";
-            
-            if (model === 'shots_match') {
-                marketValue = document.getElementById('marketType').value;
-                mText = "Over " + marketValue + " Tiri Totali";
-                marketValue = Math.floor(parseFloat(marketValue)); 
-            } else {
-                marketValue = marketElement.value;
-                mText = marketElement.options[marketElement.selectedIndex].text + targetName;
-            }
-
-            // Calculate Checks
-            let prob_modello = 0;
-            let final_metric = 0;
-            let textOutput = "";
-            let modsSum = 0;
-            
-            document.querySelectorAll('.mod-check:checked').forEach(cb => {
-                modsSum += parseFloat(cb.value);
-            });
-
-            if (model === 'match_goals') {
-                const xgH = parseFloat(document.getElementById('xgHome').value || 0);
-                const xgA = parseFloat(document.getElementById('xgAway').value || 0);
-                final_metric = xgH + xgA; 
-                
-                if (marketValue === 'over25') prob_modello = 1 - poissonCDF(2, final_metric);
-                else if (marketValue === 'under25') prob_modello = poissonCDF(2, final_metric);
-                else if (marketValue === 'over15') prob_modello = 1 - poissonCDF(1, final_metric);
-                
-                textOutput = `Parametri: λ_casa=${xgH.toFixed(2)} | λ_trasferta=${xgA.toFixed(2)} | Tot=${final_metric.toFixed(2)}`;
-            
-            } else if (model === 'shots_match' || model === 'sot_match') {
-                const baseH = parseFloat(document.getElementById('dyn_base_H').value || 0);
-                const baseA = parseFloat(document.getElementById('dyn_base_A').value || 0);
-                
-                final_metric = (baseH + baseA);
-                final_metric = final_metric * (1 + modsSum);
-                
-                const k = parseInt(marketValue);
-                if(isNaN(k)) {
-                    alert("Inserisci un valore numerico valido per la linea di mercato.");
-                    return;
-                }
-                prob_modello = 1 - poissonCDF(k, final_metric);
-                textOutput = `Proiezione Base (Casa+Trasf): ${(baseH+baseA).toFixed(2)} | Correttivi: ${(modsSum>0?'+':'')}${(modsSum*100).toFixed(0)}% | Metrica Finale: ${final_metric.toFixed(2)}`;
-                
-            } else {
-                const base = parseFloat(document.getElementById('dyn_base').value || 0);
-                const ratio = parseFloat(document.getElementById('dyn_ratio').value || 1);
-                
-                if (model === 'team_goals' || model === 'corners' || model === 'sot_team' || model === 'cards') {
-                    final_metric = base * ratio;
-                    final_metric = final_metric * (1 + modsSum);
-                    
-                    const k = parseInt(marketValue);
-                    prob_modello = 1 - poissonCDF(k, final_metric);
-                    textOutput = `Proiezione Base: ${(base*ratio).toFixed(2)} | Correttivi: ${(modsSum>0?'+':'')}${(modsSum*100).toFixed(0)}% | Metrica Finale: ${final_metric.toFixed(2)}`;
-                
-                } else if (model === 'sot_player' || model === 'fouls_player' || model === 'fouls_suffered') {
-                    const mins = parseFloat(document.getElementById('dyn_mins').value || 90);
-                    const ref = document.getElementById('dyn_ref') ? parseFloat(document.getElementById('dyn_ref').value || 1) : 1;
-                    
-                    final_metric = base * (mins/90) * ratio * ref;
-                    final_metric = final_metric * (1 + modsSum);
-                    
-                    const k = parseInt(marketValue);
-                    prob_modello = 1 - poissonCDF(k, final_metric);
-                    textOutput = `Base/90m: ${base} | Minuti: ${mins} | Ratio: ${ratio} | Correttivi: ${(modsSum>0?'+':'')}${(modsSum*100).toFixed(0)}% | Metrica Finale: ${final_metric.toFixed(2)}`;
-                
-                } else if (model === 'saves') {
-                    final_metric = base * ratio;
-                    final_metric = final_metric * (1 + modsSum);
-                    
-                    const k = parseInt(marketValue);
-                    prob_modello = 1 - poissonCDF(k, final_metric);
-                    textOutput = `Base/90m: ${base} | Ratio xSOT Avv: ${ratio} | Correttivi: ${(modsSum>0?'+':'')}${(modsSum*100).toFixed(0)}% | Metrica Finale (xSaves): ${final_metric.toFixed(2)}`;
-                }
-            }
-
-            // Calculations
-            const prob_impl = 1 / quotaBook;
-            const quota_equa = 1 / prob_modello;
-            const edge = prob_modello - prob_impl;
-            const edgePct = (edge * 100).toFixed(2);
-            const ev = (prob_modello * quotaBook) - 1;
-            const evPct = (ev * 100).toFixed(2);
-            
-            // Kelly Formula
-            const kelly = edge / (quotaBook - 1);
-            let kelly_mezzo = kelly * 0.5;
-            const kellyPct = (kelly_mezzo * 100).toFixed(2);
-
-            // Filters & Caps
-            let cap_fascia = 0;
-            let esito = "BET QUALIFICATO";
-            let alertMsg = "";
-            let final_stake = 0;
-
-            if (quotaBook < 1.70) {
-                esito = "NO BET"; alertMsg = "Quota insufficiente (< 1.70). Il protocollo sconsiglia giocate ad alta varianza.";
-            } else if (ev <= 0) {
-                esito = "NO BET"; alertMsg = "Valore Atteso (EV) negativo o nullo.";
-            } else if (edge < 0.03) {
-                esito = "NO BET"; alertMsg = "Edge < 3%. Margine insufficiente.";
-            } else {
-                // Determine Cap strictly based on Edge
-                if (edge >= 0.07) cap_fascia = 0.20;
-                else if (edge >= 0.03) cap_fascia = 0.12;
-
-                final_stake = Math.min(kelly_mezzo, cap_fascia);
-                if (final_stake <= 0) {
-                    esito = "NO BET"; alertMsg = "Stake calcolato nullo o negativo.";
-                }
-            }
-
-            const stakePct = (final_stake * 100).toFixed(2);
-            const stakeEur = (final_stake * bankroll).toFixed(2);
-
-            // Construct Template
-            const tCasa = document.getElementById('teamHome').value || "Casa";
-            const tAway = document.getElementById('teamAway').value || "Trasferta";
-            const tComp = document.getElementById('competition').value || "Campionato";
-            const tDate = document.getElementById('matchDate').value;
-            const tRef = document.getElementById('referee') ? document.getElementById('referee').value : "N/D";
-            const tLineups = document.getElementById('lineups') ? document.getElementById('lineups').value : "Nessuna annotazione";
-            
-            let htmlReport = `
-                <div class="bg-dark border border-gray-700 p-4 rounded text-gray-300 text-left">
-                    <h3 class="text-white font-bold mb-2 border-b border-gray-700 pb-1">SEZIONE A — CHECK</h3>
-                    <p>[✓] Quota Analizzata: ${quotaBook}</p>
-                    ${quotaSisal ? `<p class="text-gray-400">[i] Quota Sisal/AAMS (Ref): ${quotaSisal}</p>` : ''}
-                    
-                    <h3 class="text-white font-bold mt-4 mb-2 border-b border-gray-700 pb-1">SEZIONE B — DATI</h3>
-                    <p>Match: ${tCasa} vs ${tAway} | ${tComp} | ${tDate}</p>
-                    <p>Arbitro: <span class="text-primary">${tRef}</span></p>
-                    <p class="mt-1 text-xs text-gray-400 italic">Formazioni/Assenze: ${tLineups}</p>
-                    <p class="text-primary mt-2">${textOutput}</p>
-                    
-                    <h3 class="text-white font-bold mt-4 mb-2 border-b border-gray-700 pb-1">SEZIONE C — CALCOLI</h3>
-                    <p>Mercato: ${mText}</p>
-                    <p>p(reale): ${(prob_modello*100).toFixed(2)}% → Quota equa: ${quota_equa.toFixed(2)}</p>
-                    <p>Quota Esecuzione: ${quotaBook} (p_imp: ${(prob_impl*100).toFixed(2)}%)</p>
-                    <p>Edge: <span class="font-bold ${edge>0?'text-success':'text-danger'}">${edgePct}%</span> | EV: <span class="font-bold ${ev>0?'text-success':'text-danger'}">${evPct}%</span></p>
-                    <p>Kelly/2: ${kellyPct}% | Cap Fascia max: ${(cap_fascia*100).toFixed(1)}%</p>
-                    
-                    <h3 class="text-white font-bold mt-4 mb-2 border-b border-gray-700 pb-1">SEZIONE D — VERDETTO</h3>
-                    <div class="p-3 rounded mt-2 ${esito==='NO BET' ? 'bg-danger/20 border border-danger/50 text-danger' : 'bg-success/20 border border-success/50 text-success'} font-bold text-lg">
-                        ${esito}
-                    </div>
-                    ${alertMsg ? `<p class="mt-2 text-warning"><i class="fa-solid fa-triangle-exclamation"></i> ${alertMsg}</p>` : ''}
-                    ${esito !== 'NO BET' ? `<p class="mt-2 text-white font-bold">STAKE CONSIGLIATO: ${stakePct}% Bankroll (€ ${stakeEur})</p>` : ''}
-                </div>
-            `;
-
-            document.getElementById('resultsPlaceholder').classList.add('hidden');
-            const resContent = document.getElementById('resultsContent');
-            resContent.innerHTML = htmlReport;
-            resContent.classList.remove('hidden');
-            document.getElementById('copyBtn').style.display = 'block';
-            
-            if(esito !== 'NO BET') {
-                document.getElementById('quickAddContainer').classList.remove('hidden');
-                currentAnalysisCache = {
-                    date: tDate.split('T')[0],
-                    match: `${tCasa} vs ${tAway}`,
-                    comp: tComp,
-                    market: mText,
-                    q_in: quotaBook,
-                    stake: stakeEur
-                };
-            } else {
-                document.getElementById('quickAddContainer').classList.add('hidden');
-            }
-
-            lastOutputText = resContent.innerText;
-        }
-
-        // --- STREAMING_CHUNK:UI Interactions & Register Functions... ---
-        function copyOutput() {
-            navigator.clipboard.writeText(lastOutputText).then(() => {
-                const btn = document.getElementById('copyBtn');
-                btn.innerHTML = '<i class="fa-solid fa-check mr-1"></i> Copiato!';
-                setTimeout(() => btn.innerHTML = '<i class="fa-regular fa-copy mr-1"></i> Copia Template', 2000);
-            });
-        }
-
-        function switchTab(tab) {
-            ['analisi', 'registro', 'kpi'].forEach(t => {
-                document.getElementById(`view-${t}`).classList.add('hidden');
-                document.getElementById(`tab-${t}`).classList.remove('active', 'border-b-2', 'border-primary', 'text-primary');
-                document.getElementById(`tab-${t}`).classList.add('text-gray-400');
-                document.getElementById(`mob-tab-${t}`).classList.remove('active', 'border-b-2', 'border-primary', 'text-primary');
-                document.getElementById(`mob-tab-${t}`).classList.add('text-gray-400');
-            });
-
-            document.getElementById(`view-${tab}`).classList.remove('hidden');
-            
-            const activeClasses = ['active', 'border-b-2', 'border-primary', 'text-primary'];
-            document.getElementById(`tab-${tab}`).classList.remove('text-gray-400');
-            document.getElementById(`tab-${tab}`).classList.add(...activeClasses);
-            document.getElementById(`mob-tab-${tab}`).classList.remove('text-gray-400');
-            document.getElementById(`mob-tab-${tab}`).classList.add(...activeClasses);
-        }
-
-        function transferToRegister() {
-            if(!currentAnalysisCache) return;
-            document.getElementById('m_date').value = currentAnalysisCache.date;
-            document.getElementById('m_match').value = currentAnalysisCache.match;
-            document.getElementById('m_market').value = currentAnalysisCache.market;
-            document.getElementById('m_quota').value = currentAnalysisCache.q_in;
-            document.getElementById('m_stake').value = currentAnalysisCache.stake;
-            document.getElementById('m_result').value = "Attesa";
-            
-            openAddBetModal();
-        }
-
-        function openAddBetModal() {
-            const modal = document.getElementById('addBetModal');
-            const content = document.getElementById('addBetModalContent');
-            modal.classList.remove('hidden');
-            setTimeout(() => {
-                modal.classList.remove('opacity-0');
-                content.classList.remove('scale-95');
-            }, 10);
-        }
-
-        function closeAddBetModal() {
-            const modal = document.getElementById('addBetModal');
-            const content = document.getElementById('addBetModalContent');
-            modal.classList.add('opacity-0');
-            content.classList.add('scale-95');
-            setTimeout(() => {
-                modal.classList.add('hidden');
-            }, 300);
-        }
-
-        function saveBet() {
-            const bet = {
-                id: Date.now(),
-                date: document.getElementById('m_date').value,
-                match: document.getElementById('m_match').value,
-                market: document.getElementById('m_market').value,
-                quota: parseFloat(document.getElementById('m_quota').value),
-                stake: parseFloat(document.getElementById('m_stake').value),
-                result: document.getElementById('m_result').value
-            };
-
-            if(!bet.date || !bet.match || isNaN(bet.quota) || isNaN(bet.stake)) {
-                alert("Compila tutti i campi obbligatori (Data, Match, Quota, Stake).");
-                return;
-            }
-
-            // Calc P&L
-            if (bet.result === 'Vinto') bet.pl = bet.stake * (bet.quota - 1);
-            else if (bet.result === 'Perso') bet.pl = -bet.stake;
-            else bet.pl = 0;
-
-            state.bets.unshift(bet);
-            localStorage.setItem('matchAnalystData_bets', JSON.stringify(state.bets));
-            
-            renderBetsTable();
-            updateKPIs();
-            closeAddBetModal();
-        }
-
-        function deleteBet(id) {
-            state.bets = state.bets.filter(b => b.id !== id);
-            localStorage.setItem('matchAnalystData_bets', JSON.stringify(state.bets));
-            renderBetsTable();
-            updateKPIs();
-        }
-
-        // --- STREAMING_CHUNK:Rendering KPIs and Tables... ---
-        function renderBetsTable() {
-            const tbody = document.getElementById('betsTableBody');
-            tbody.innerHTML = '';
-            
-            state.bets.forEach(bet => {
-                let resClass = 'text-warning';
-                if (bet.result === 'Vinto') resClass = 'text-success';
-                else if (bet.result === 'Perso') resClass = 'text-danger';
-                else if (bet.result === 'Void') resClass = 'text-gray-400';
-
-                let plClass = bet.pl > 0 ? 'text-success' : (bet.pl < 0 ? 'text-danger' : 'text-gray-400');
-
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td class="px-4 py-3">${bet.date}</td>
-                    <td class="px-4 py-3 font-medium text-white">${bet.match}</td>
-                    <td class="px-4 py-3">${bet.market}</td>
-                    <td class="px-4 py-3 text-center">${bet.quota.toFixed(2)}</td>
-                    <td class="px-4 py-3 text-center">€${bet.stake.toFixed(2)}</td>
-                    <td class="px-4 py-3 font-bold ${resClass}">${bet.result}</td>
-                    <td class="px-4 py-3 text-right font-bold ${plClass}">${bet.pl > 0 ? '+' : ''}${bet.pl.toFixed(2)}</td>
-                    <td class="px-4 py-3 text-center">
-                        <button onclick="deleteBet(${bet.id})" class="text-gray-500 hover:text-danger transition-colors"><i class="fa-solid fa-trash"></i></button>
-                    </td>
-                `;
-                tbody.appendChild(tr);
-            });
-        }
-
-        function updateKPIs() {
-            const closedBets = state.bets.filter(b => b.result !== 'Attesa' && b.result !== 'Void');
-            const totalBets = closedBets.length;
-            
-            let totalStake = 0;
-            let totalPL = 0;
-
-            closedBets.forEach(b => {
-                totalStake += b.stake;
-                totalPL += b.pl;
-            });
-
-            const roi = totalStake > 0 ? (totalPL / totalStake) * 100 : 0;
-            const yieldVal = totalBets > 0 ? (totalPL / totalBets) : 0;
-            const winRate = totalBets > 0 ? (closedBets.filter(b => b.result === 'Vinto').length / totalBets) * 100 : 0;
-
-            document.getElementById('kpi-roi').innerText = `${roi > 0 ? '+' : ''}${roi.toFixed(2)}%`;
-            document.getElementById('kpi-roi').className = `text-3xl font-bold ${roi > 0 ? 'text-success' : (roi < 0 ? 'text-danger' : 'text-gray-300')}`;
-            
-            document.getElementById('kpi-winrate').innerText = `${winRate.toFixed(1)}%`;
-            document.getElementById('kpi-winrate').className = `text-3xl font-bold ${winRate > 50 ? 'text-success' : (winRate < 40 ? 'text-danger' : 'text-gray-300')}`;
-
-            document.getElementById('kpi-yield').innerText = `€${yieldVal.toFixed(2)}`;
-            document.getElementById('kpi-count').innerText = totalBets;
-        }
-    </script>
+// ---------- KPI ----------
+function kpi() {
+  const f = $('filtro').value, l = bets.filter(b => f === 'Tutte' || (b.tipo || 'Reale') === f), c = l.filter(b => b.result === 'Vinto' || b.result === 'Perso');
+  const som = (a, g) => a.reduce((s, b) => s + g(b), 0), st = som(c, b => b.stake), P = som(c, b => pl(b)), w = c.filter(b => b.result === 'Vinto').length;
+  const cp = c.filter(b => b.p), cl = l.filter(b => b.chiusura > 1), c2 = c.filter(b => b.stake2), s2 = som(c2, b => b.stake2), s1 = som(c2, b => b.stake);
+  const sg = x => (x > 0 ? '+' : '') + pc(x), card = (t, v, n, x = 0) => `<div class="card"><span class="mu">${t}</span><b class="${x > 0 ? 'ok' : x < 0 ? 'ko' : ''}">${v}</b><span class="mu">${n}</span></div>`;
+  let h = '<div class="k">' + card('Giocate chiuse', c.length, `${l.filter(b => b.result === 'Attesa').length} in attesa`) + card('Profitto', eur(P), 'con i tuoi stake', P) + card('ROI', st ? sg(P / st) : 'N.D.', 'profitto diviso puntato', P) +
+    card('Vinte', c.length ? pc(w / c.length) : 'N.D.', cp.length ? `l'app ne prevedeva ${pc(som(cp, b => b.p) / cp.length)}` : 'nessuna previsione salvata');
+  const clv = cl.length ? som(cl, b => b.quota / b.chiusura - 1) / cl.length : 0;
+  h += card('Contro la chiusura', cl.length ? sg(clv) : 'N.D.', `su ${cl.length} giocate`, clv) +
+    card('Con tetto al 2%', c2.length ? eur(som(c2, b => pl(b, b.stake2))) : 'N.D.', c2.length ? `con i tuoi stake: ${eur(som(c2, b => pl(b)))}` : 'confronto non disponibile') + '</div>';
+  const g = {}; c.forEach(b => { const n = b.auto ? AUTO[b.auto.stat].n : 'Giocatori e altro'; (g[n] ??= []).push(b); });
+  if (c.length) h += `<div class="card"><h2>Per mercato</h2><table><tr><th>Mercato</th><th class="r">Giocate</th><th class="r">Vinte</th><th class="r">Previste</th><th class="r">ROI</th></tr>${Object.entries(g).map(([n, a]) => { const ap = a.filter(b => b.p), s = som(a, b => b.stake); return `<tr><td>${esc(n)}</td><td class="r">${a.length}</td><td class="r">${pc(a.filter(b => b.result === 'Vinto').length / a.length, 0)}</td><td class="r">${ap.length ? pc(som(ap, b => b.p) / ap.length, 0) : 'N.D.'}</td><td class="r">${s ? sg(som(a, b => pl(b)) / s) : 'N.D.'}</td></tr>`; }).join('')}</table>${c.length < 100 ? '<p class="wn">Hai meno di 100 giocate chiuse: questi numeri possono essere solo fortuna o sfortuna.</p>' : ''}</div>`;
+  $('kpi').innerHTML = h;
+}
+$('filtro').onchange = kpi;
+function vai(t) { for (const x of ['calc', 'reg', 'kpi']) $('v-' + x).hidden = x !== t; document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); scrollTo(0, 0); }
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => vai(b.dataset.t));
+campi(); registro(); kpi(); carica();
+</script>
 </body>
 </html>
