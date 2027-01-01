@@ -67,7 +67,7 @@ details{margin-top:20px;border-top:1px solid var(--riga);border-bottom:1px solid
 .griglia{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
 .vuoto{padding:30px 0;max-width:52ch}.vuoto .btn{margin-top:16px}
 /* registro */
-.barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px}.barra h2{margin-right:auto}.barra select{width:auto;margin:0}.part{display:flex;align-items:center;gap:10px}.part input{width:120px;margin:0}
+.barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px}.barra h2{margin-right:auto}.barra select{width:auto;margin:0}label.part{display:flex;align-items:center;gap:10px}.part input{width:120px;margin:0}
 .bet{display:grid;grid-template-columns:minmax(200px,1fr) 90px 100px 112px 124px 92px 84px;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--riga)}.bet b{font-weight:700}.bet input,.bet select{margin:0;min-height:42px}.bet .n{text-align:right}.bet small{display:block;color:var(--fumo);font-size:13px}.bet .btn{padding:0 10px;min-height:42px;font-size:14px}
 /* risultati */
 .num{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr 1.1fr 1.2fr;gap:22px;padding:22px 0;border-top:1px solid var(--riga);border-bottom:1px solid var(--riga);margin-bottom:28px}.num b{display:block;font-size:30px;font-weight:800;font-stretch:85%;line-height:1.15}.num div:first-child b{font-size:44px}
@@ -230,6 +230,7 @@ const leggi = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? 
 const scrivi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { alert('Il browser non riesce a salvare i dati. Esporta un backup.'); return false; } };
 const K_BETS = 'matchAnalystData_bets', K_CSV = 'matchAnalystData_partite', K_BANK = 'matchAnalystData_bankroll';
 const RAW = 'https://raw.githubusercontent.com/matteoguasconi/match-analyst-pro/main/data/';
+const SOGLIA = 0.015; // vantaggio minimo per una Bet
 const PESO = 0.15; // quanto conta il motore rispetto alle quote medie, sui gol
 
 // chi: 'sua' = agisce sulla squadra stessa, 'avv' = sull'avversaria, 'match' = su entrambe
@@ -412,14 +413,14 @@ function aggiorna() {
   el.querySelector('.taglio').style.left = (Math.ceil(S.L) - da) / V.length * 100 + '%';
   el.setAttribute('aria-label', `Probabilità di ogni totale. Over ${lin(S.L)} ${pc(o)}, Under ${lin(S.L)} ${pc(1 - o)}.`);
   const st = Math.ceil(V.length / 16); $('assi').innerHTML = V.map((_, i) => `<span>${(i + da) % st ? '' : i + da}</span>`).join('');
-  const qm = S.p > .035 ? Math.max(1.7, Math.ceil(100 / (S.p - .03) - 1e-9) / 100) : null; $('qm').textContent = qm && qm < 50 ? nu(qm) : 'Mai';
+  const qm = S.p > SOGLIA + .005 ? Math.max(1.7, Math.ceil(100 / (S.p - SOGLIA) - 1e-9) / 100) : null; $('qm').textContent = qm && qm < 50 ? nu(qm) : 'Mai';
   verdetto();
 }
 function valuta(p, q) {
   const edge = p - 1 / q, ev = p * q - 1; let no = '';
   if (q < 1.7) no = 'La quota è sotto 1,70: fuori dalle tue regole.';
   else if (ev <= 0) no = 'La quota paga meno del rischio.';
-  else if (edge < .03) no = 'Il vantaggio è sotto i 3 punti.';
+  else if (edge < SOGLIA - 1e-9) no = 'Il vantaggio è sotto 1,5 punti.';
   const kelly = edge / (q - 1) / 2;
   return { edge, ev, no, stake: no ? 0 : Math.max(.01, Math.min(kelly, edge >= .07 ? .20 : .12)) };
 }
@@ -499,7 +500,7 @@ function metodo() {
   $('metodo').innerHTML = `<h2>Come nascono i numeri</h2><div class="testo"><p style="margin-top:14px">L'app confronta attacco e difesa delle due squadre, pesa di più le partite recenti e segue il ritmo della stagione. Da lì calcola la probabilità di ogni totale.</p><p>Sui gol usa anche le quote medie dei bookmaker: nei test rendono la stima più precisa.</p>
   <h3>Quanto ci prende</h3><p>Previsioni ricalcolate sulle ultime ${u.length} partite, ognuna usando solo i dati disponibili prima del fischio d'inizio. Sui gol la tabella mostra il solo motore, senza la correzione delle quote.</p></div><div class="scroll" style="margin-top:14px"><table style="min-width:620px"><tr><th>Mercato</th><th>Quando l'Over è favorito</th><th>Quando è sfavorito</th></tr>${r}</table></div>
   <div class="testo"><h3>Cosa non sa fare</h3><p>Una probabilità precisa non basta per guadagnare: serve una quota più alta di quella giusta. Nei test sull'Over/Under 2,5 l'app non ha battuto il mercato. Su corner, tiri e cartellini mancano le quote storiche per verificarlo.</p><p>I mercati sui giocatori usano i numeri che inserisci tu e non sono stati testati.</p>
-  <h3>Le regole del verdetto</h3><p>È Bet solo con quota da 1,70 in su e almeno 3 punti di vantaggio. Lo stake va dall'1% al 20% del bankroll di partenza, in base al vantaggio. Il bankroll lo scegli tu, nella scheda partita o in Risultati.</p></div>`;
+  <h3>Le regole del verdetto</h3><p>È Bet solo con quota da 1,70 in su e almeno 1,5 punti di vantaggio. Lo stake va dall'1% al 20% del bankroll di partenza, in base al vantaggio. Il bankroll lo scegli tu, nella scheda partita o in Risultati.</p></div>`;
   memo.met = 1;
 }
 function vai(t) { for (const x of ['gare', 'reg', 'ris', 'met']) $('v-' + x).hidden = x !== t; $$('nav button').forEach(b => { const on = b.dataset.t === t; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); }); if (t === 'met') metodo(); scrollTo(0, 0); }
