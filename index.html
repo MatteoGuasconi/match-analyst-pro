@@ -56,7 +56,7 @@ input:hover,select:hover{border-color:var(--fumo)}label.l{display:block;font-siz
 .isto i{flex:1;margin:0 2px;background:var(--spento);border-radius:2px 2px 0 0;transition:background .18s,height .25s}.isto i.acc{background:var(--palla)}
 .taglio{position:absolute;top:-4px;bottom:-26px;width:3px;margin-left:-1.5px;background:var(--gesso);transition:left .15s;pointer-events:none}
 .assi{display:flex;margin-top:4px}.assi span{flex:1;text-align:center;font-size:13px;color:var(--fumo)}
-.quota{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:26px;align-items:end}.quota #q{font-size:22px;font-weight:700;border-color:var(--palla)}
+.quota{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:26px;align-items:end}.quota #q{font-size:22px;font-weight:700;border-color:var(--palla)}
 .min{min-height:46px}.min b{display:block;font-size:26px;font-weight:800;font-stretch:88%;line-height:1.3}
 .ver{margin-top:20px;padding:18px 20px;border-radius:5px;background:var(--fondo);display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center}.ver>div:first-child{flex:1 1 200px}
 .ver strong{display:block;font-size:28px;font-weight:800;font-stretch:112%;line-height:1.15}.ver.si{background:var(--su);color:#06301f}.ver.si .btn{border-color:#06301f}.ver.si .btn.p{background:#06301f;border-color:#06301f;color:#fff}
@@ -67,6 +67,7 @@ details{margin-top:20px;border-top:1px solid var(--riga);border-bottom:1px solid
 .griglia{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
 .vuoto{padding:30px 0;max-width:52ch}.vuoto .btn{margin-top:16px}
 .esito.pari{text-align:center}.esito.pari b{font-size:28px}.tre{display:flex;gap:3px;height:34px;margin-top:20px}.tre i{flex:1 1 0;min-width:2px;background:var(--spento);border-radius:2px}.tre i:nth-child(2){opacity:.55}.tre i.acc{background:var(--palla)}
+.val span{display:block;font-size:13px}.val b{font-size:18px;font-weight:800}.marg{display:flex;flex-direction:column;gap:2px;margin-top:10px;padding:13px 20px;border-radius:5px;border:1.5px solid var(--riga);font-size:15px}.marg b{font-size:17px}.marg.buono{border-color:var(--su)}.marg.buono b{color:var(--su)}.marg.alto{border-color:var(--giu)}.marg.alto b{color:var(--giu)}
 /* registro */
 .barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px}.barra h2{margin-right:auto}.barra select{width:auto;margin:0}label.part{display:flex;align-items:center;gap:10px}.part input{width:120px;margin:0}
 .bet{display:grid;grid-template-columns:minmax(200px,1fr) 90px 100px 112px 124px 92px 84px;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--riga)}.bet b{font-weight:700}.bet input,.bet select{margin:0;min-height:42px}.bet .n{text-align:right}.bet small{display:block;color:var(--fumo);font-size:13px}.bet .btn{padding:0 10px;min-height:42px;font-size:14px}
@@ -82,7 +83,7 @@ footer{max-width:1240px;margin:auto;padding:22px 28px 40px;border-top:1px solid 
  nav{position:fixed;z-index:9;left:0;right:0;bottom:0;background:var(--fondo);border-top:1px solid var(--riga);gap:0;padding-bottom:env(safe-area-inset-bottom)}nav button{flex:1;flex-direction:column;justify-content:center;gap:3px;height:66px;padding:0;font-size:12.5px;border-bottom:0}nav button.on{border-top-color:var(--palla)}
  .due{display:block}.due.aperta #lista{display:none}.due:not(.aperta) #scheda{display:none}.indietro{display:inline-flex;margin-bottom:14px}
  .scheda{margin:0 -16px;border-radius:0}.prato{padding:20px 16px 16px}.corpo{padding:0 16px 24px}.mercati{margin:0 -16px;padding:0 16px}.prato:after{width:150px;height:150px;margin:-75px}
- .quota{grid-template-columns:1fr 1fr}.quota label:last-child{grid-column:1/-1}
+ .quota{grid-template-columns:1fr 1fr}
  .bet{grid-template-columns:1fr 1fr 1fr;gap:10px}.bet>div:first-child{grid-column:1/-1}.bet .n{text-align:left}
  .num{grid-template-columns:1fr 1fr;gap:18px}.num div:first-child{grid-column:1/-1}
 }
@@ -369,8 +370,8 @@ $('scheda').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if ('indietro' in d) { $('due').classList.remove('aperta'); scrollTo(0, 0); }
   else if (d.k) { S.k = d.k; S.lato = 'tot'; S.q = ''; if (d.k !== 'gioc') S.L = AUTO[d.k].tot[2]; else { S.m = 'sot_player'; S.L = .5; } favorito(); mercato(); b.scrollIntoView?.({ block: 'nearest', inline: 'center' }); }
-  else if (d.lato) { S.lato = d.lato; if (d.lato !== 'chi') S.L = (d.lato === 'tot' ? AUTO[S.k].tot : AUTO[S.k].sq)[2]; S.q = ''; $('q').value = ''; $$('[data-lato]').forEach(x => x.classList.toggle('on', x === b)); favorito(); aggiorna(); }
-  else if (d.dir) { S.dir = d.dir; S.q = ''; $('q').value = ''; aggiorna(); }
+  else if (d.lato) { S.lato = d.lato; if (d.lato !== 'chi') S.L = (d.lato === 'tot' ? AUTO[S.k].tot : AUTO[S.k].sq)[2]; azzera(); $$('[data-lato]').forEach(x => x.classList.toggle('on', x === b)); favorito(); aggiorna(); }
+  else if (d.dir) { if (d.dir === S.dir) return; if (S.lato === 'chi') azzera(); else { const a = $('q').value; $('q').value = S.q = $('o1').value; $('o1').value = a; } S.dir = d.dir; aggiorna(); }
   else if (d.sp) { sposta(S.L + +d.sp); }
   else if (d.add) { bets.unshift({ id: Date.now(), result: 'Attesa', tipo: d.add, ...ultima }); salva(); b.parentNode.innerHTML = `<b>Registrata ${d.add === 'Prova' ? 'come prova' : 'come reale'}.</b>`; }
 };
@@ -381,10 +382,11 @@ function favorito() {
   const t = S.lato === 'tot';
   S.dir = probOver(S.L, t ? e.lh + e.la : S.lato === 'casa' ? e.lh : e.la, t ? P.phi : P.phiT) >= .5 ? 'Over' : 'Under';
 }
-function sposta(l) { const [a, b] = limiti(); l = Math.min(b, Math.max(a, l)); if (l === S.L) return; S.L = l; S.q = ''; $('q').value = ''; aggiorna(); }
+function azzera() { S.q = ''; for (const x of ['q', 'o1', 'o2']) $(x).value = ''; }
+function sposta(l) { const [a, b] = limiti(); l = Math.min(b, Math.max(a, l)); if (l === S.L) return; S.L = l; azzera(); aggiorna(); }
 const limiti = () => S.k === 'gioc' ? [MAN[S.m].l[0], MAN[S.m].l.at(-1)] : S.lato === 'tot' ? AUTO[S.k].tot : AUTO[S.k].sq;
 const isto = `<div id="blc" hidden><div class="esiti"><button class="esito" data-dir="casa"><b id="pc1"></b><span id="lc1"></span></button><button class="esito pari" data-dir="pari"><b id="pcx"></b><span>X</span></button><button class="esito" data-dir="trasf"><b id="pc2"></b><span id="lc2"></span></button></div><div class="tre" aria-hidden="true"><i></i><i></i><i></i></div></div><div id="bli"><div class="esiti"><button class="esito" data-dir="Under"><b id="pu"></b><span id="lu"></span></button><div class="linea"><button data-sp="-1" aria-label="Abbassa la linea">−</button><b id="ll"></b><button data-sp="1" aria-label="Alza la linea">+</button></div><button class="esito" data-dir="Over"><b id="po"></b><span id="lo"></span></button></div><div class="isto" id="isto" role="img"></div><div class="assi" id="assi" aria-hidden="true"></div></div>`;
-const quota = () => `<div class="quota"><label class="l">Quota del tuo bookmaker<input id="q" type="text" inputmode="decimal" autocomplete="off" placeholder="Es. 1,95"></label><div class="min"><span class="mu">Gioca solo da quota</span><b id="qm"></b><span class="mu" id="qs"></span></div><label class="l">Bankroll di partenza (€)<input id="bank" type="number" min="1" step="0.01" value="${esc(leggi(K_BANK, 1000))}"></label></div><div id="ver"></div><div id="note"></div>`;
+const quota = () => `<div class="quota"><label class="l"><span id="t0"></span><input id="q" type="text" inputmode="decimal" autocomplete="off" placeholder="Es. 1,95"></label><label class="l"><span id="t1"></span><input id="o1" type="text" inputmode="decimal" autocomplete="off" placeholder="Facoltativa"></label><label class="l" id="l2" hidden><span id="t2"></span><input id="o2" type="text" inputmode="decimal" autocomplete="off" placeholder="Facoltativa"></label><div class="min"><span class="mu">Gioca solo da quota</span><b id="qm"></b><span class="mu" id="qs"></span></div><label class="l">Bankroll di partenza (€)<input id="bank" type="number" min="1" step="0.01" value="${esc(leggi(K_BANK, 1000))}"></label></div><div id="ver"></div><div id="note"></div>`;
 function mercato() {
   const k = S.k, { home, away } = S.g; $$('[data-k]').forEach(x => x.classList.toggle('on', x.dataset.k === k));
   const box = (x, i, s) => `<label class="ck"><input type="checkbox" data-i="${i}" data-s="${s}"><span>${esc(x[0])} (${x[1] > 0 ? '+' : ''}${Math.round(x[1] * 100)}%${x[2] === 'avv' ? ' agli avversari' : ''})</span></label>`;
@@ -405,7 +407,7 @@ function mercato() {
   if ($('man')) $('man').onchange = e => { S.m = e.target.value; S.L = MAN[S.m].l[0]; mercato(); };
   const el = $('isto'), muovi = e => { const r = el.getBoundingClientRect(), v = S.da + Math.round((e.clientX - r.left) / r.width * S.n) - .5; sposta(v); };
   el.onpointerdown = e => { el.setPointerCapture(e.pointerId); muovi(e); }; el.onpointermove = e => { if (e.buttons) muovi(e); };
-  $('mk').oninput = e => { if (e.target.id === 'man') return; if (e.target.matches('.rosa')) { const a = leggi(K_ROSA, {}), t = e.target.dataset.t === '0' ? home : away, v = Math.max(-40, Math.min(40, +e.target.value || 0)); if (v) a[t] = v; else delete a[t]; scrivi(K_ROSA, a); return aggiorna(); } if (e.target.matches('.ass')) { const a = leggi(K_ASS, {}), t = e.target.dataset.t === '0' ? home : away; a[t] = e.target.value.trim(); if (!a[t]) delete a[t]; return scrivi(K_ASS, a); } if (e.target.id === 'q') { S.q = e.target.value; verdetto(); } else { if (e.target.id === 'bank' && +e.target.value > 0) { scrivi(K_BANK, +e.target.value); kpi(); } aggiorna(); } };
+  $('mk').oninput = e => { if (e.target.id === 'man') return; if (e.target.matches('.rosa')) { const a = leggi(K_ROSA, {}), t = e.target.dataset.t === '0' ? home : away, v = Math.max(-40, Math.min(40, +e.target.value || 0)); if (v) a[t] = v; else delete a[t]; scrivi(K_ROSA, a); return aggiorna(); } if (e.target.matches('.ass')) { const a = leggi(K_ASS, {}), t = e.target.dataset.t === '0' ? home : away; a[t] = e.target.value.trim(); if (!a[t]) delete a[t]; return scrivi(K_ASS, a); } if (e.target.id === 'q') { S.q = e.target.value; verdetto(); } else if (e.target.id === 'o1' || e.target.id === 'o2') verdetto(); else { if (e.target.id === 'bank' && +e.target.value > 0) { scrivi(K_BANK, +e.target.value); kpi(); } aggiorna(); } };
   aggiorna();
 }
 const val = (id, d) => $(id) ? +$(id).value || d : d;
@@ -445,6 +447,8 @@ function aggiorna() {
   minima();
 }
 function minima() {
+  const { g, dir } = S, chi = S.lato === 'chi', N = { casa: g.home, pari: 'X', trasf: g.away }, [t0, t1, t2] = chi ? [dir, ...['casa', 'pari', 'trasf'].filter(x => x !== dir)].map(x => N[x]) : [dir, dir === 'Over' ? 'Under' : 'Over'].map(x => `${x} ${lin(S.L)}`);
+  $('t0').textContent = 'Quota ' + t0; $('t1').textContent = 'Quota ' + t1; $('t2').textContent = 'Quota ' + (t2 || ''); $('l2').hidden = !chi;
   const qm = S.p > soglia() + .005 ? Math.max(1.7, Math.ceil(100 / (S.p - soglia()) - 1e-9) / 100) : null; $('qm').textContent = qm && qm < 50 ? nu(qm) : 'Mai'; $('qs').textContent = `vantaggio minimo ${lin(+(soglia() * 100).toFixed(1))} punti`;
   verdetto();
 }
@@ -469,10 +473,14 @@ function verdetto() {
   if (v && !v.no && b.no) N.unshift('Senza assenze e contesto sarebbe No bet: questa giocata nasce solo dalle tue correzioni.');
   if (v && v.edge >= .15) N.unshift('Vantaggio enorme: di solito è un errore. Ricontrolla quota, linea e formazioni.');
   $('note').innerHTML = N.map(x => `<p class="nota"><span>${esc(x)}</span></p>`).join('');
+  // margine: serve la quota di tutti gli esiti, sullo stesso bookmaker
+  const num = id => parseFloat($(id).value.replace(',', '.')), A = [q, num('o1'), ...(S.lato === 'chi' ? [num('o2')] : [])], mg = A.every(x => x > 1 && x < 1000) ? A.reduce((s, x) => s + 1 / x, 0) - 1 : null;
+  const fascia = mg === null ? '' : mg < 0 ? ['Da ricontrollare', 'Le quote insieme danno meno del 100%: di solito una è sbagliata o sono di due siti diversi.'] : mg <= .0605 ? ['Buono', 'Il bookmaker trattiene poco.'] : mg <= .0805 ? ['Accettabile', 'Nella media.'] : ['Alto', 'Il bookmaker trattiene molto: prova un altro sito.'];
+  const boxM = mg === null ? '' : `<div class="marg ${mg < 0 || mg > .0805 ? 'alto' : mg <= .0605 ? 'buono' : ''}"><b>Margine ${nu(mg * 100, 1)}%: ${fascia[0].toLowerCase()}</b><span>${fascia[1]}${mg >= 0 ? ` Tolto il margine, per lui la probabilità è ${pc(1 / q / (1 + mg))}, per l'app ${pc(S.p)}.` : ''}</span></div>`;
   if (!ok) { $('ver').innerHTML = ''; return; }
   const bank = +leggi(K_BANK, 1000) || 1000, chi = k === 'gioc' ? ' ' + ($('gioc').value.trim() || 'giocatore') : S.lato === 'tot' ? '' : ' ' + (S.lato === 'casa' ? g.home : g.away);
-  ultima = { date: g.date, match: g.home + ' vs ' + g.away, market: S.lato === 'chi' && k !== 'gioc' ? S.dir === 'pari' ? `${PIU[k]}: X` : `${PIU[k]} ${S.dir === 'casa' ? g.home : g.away}` : `${S.dir} ${S.L} ${(k === 'gioc' ? MAN[S.m].u : AUTO[k].n).toLowerCase()}${chi}`, quota: q, stake: +(v.stake * bank).toFixed(2), stake2: +(Math.min(v.stake, .02) * bank).toFixed(2), p: S.p, p0: S.p0, corr: S.corr, auto: k === 'gioc' ? null : { stat: k, lato: S.lato, dir: S.dir, linea: S.L, casa: g.home, tr: g.away } };
-  $('ver').innerHTML = `<div class="ver ${v.no ? '' : 'si'}" role="status"><div><strong>${v.no ? 'No bet' : 'Bet, punta ' + eur(ultima.stake)}</strong>${v.no || `${nu(v.stake * 100, 1)}% del bankroll`}</div><dl><div><dt>Quota giusta</dt><dd>${nu(1 / S.p)}</dd></div><div><dt>Vantaggio</dt><dd>${nu(v.edge * 100, 1)} punti</dd></div><div><dt>Valore atteso</dt><dd>${pc(v.ev, 1)}</dd></div></dl>${v.no ? '' : '<div class="az"><button class="btn p" data-add="Prova">Registra come prova</button><button class="btn" data-add="Reale">Registra come reale</button></div>'}</div>`;
+  ultima = { date: g.date, match: g.home + ' vs ' + g.away, market: S.lato === 'chi' && k !== 'gioc' ? S.dir === 'pari' ? `${PIU[k]}: X` : `${PIU[k]} ${S.dir === 'casa' ? g.home : g.away}` : `${S.dir} ${S.L} ${(k === 'gioc' ? MAN[S.m].u : AUTO[k].n).toLowerCase()}${chi}`, quota: q, stake: +(v.stake * bank).toFixed(2), stake2: +(Math.min(v.stake, .02) * bank).toFixed(2), p: S.p, p0: S.p0, margine: mg === null ? null : +mg.toFixed(4), corr: S.corr, auto: k === 'gioc' ? null : { stat: k, lato: S.lato, dir: S.dir, linea: S.L, casa: g.home, tr: g.away } };
+  $('ver').innerHTML = `<div class="ver ${v.no ? '' : 'si'}" role="status"><div><strong>${v.no ? 'No bet' : 'Bet, punta ' + eur(ultima.stake)}</strong>${v.no || `${nu(v.stake * 100, 1)}% del bankroll`}</div><div class="val"><span>Value bet</span><b>${v.ev <= 0 ? 'No' : v.no ? 'Sì, ma fuori regole' : 'Sì'}</b></div><dl><div><dt>Quota giusta</dt><dd>${nu(1 / S.p)}</dd></div><div><dt>Vantaggio</dt><dd>${nu(v.edge * 100, 1)} punti</dd></div><div><dt>Valore atteso</dt><dd>${pc(v.ev, 1)}</dd></div></dl>${v.no ? '' : '<div class="az"><button class="btn p" data-add="Prova">Registra come prova</button><button class="btn" data-add="Reale">Registra come reale</button></div>'}</div>${boxM}`;
 }
 
 // ---------- registro ----------
@@ -533,6 +541,7 @@ function metodo() {
   $('metodo').innerHTML = `<h2>Come nascono i numeri</h2><div class="testo"><p style="margin-top:14px">L'app confronta attacco e difesa delle due squadre, pesa di più le partite recenti e segue il ritmo della stagione. Da lì calcola la probabilità di ogni totale.</p><p>Sui gol usa anche le quote medie dei bookmaker: nei test rendono la stima più precisa.</p>
   <h3>Quanto ci prende</h3><p>Previsioni ricalcolate sulle ultime ${u.length} partite, ognuna usando solo i dati disponibili prima del fischio d'inizio. Sui gol la tabella mostra il solo motore, senza la correzione delle quote.</p></div><div class="scroll" style="margin-top:14px"><table style="min-width:620px"><tr><th>Mercato</th><th>Quando l'Over è favorito</th><th>Quando è sfavorito</th></tr>${r}</table></div>
   <div class="testo"><h3>Cosa non sa fare</h3><p>Una probabilità precisa non basta per guadagnare: serve una quota più alta di quella giusta. Nei test sull'Over/Under 2,5 l'app non ha battuto il mercato. Su corner, tiri e cartellini mancano le quote storiche per verificarlo.</p><p>I mercati sui giocatori usano i numeri che inserisci tu e non sono stati testati.</p>
+  <h3>Value bet e margine</h3><p>È una value bet quando la quota paga più del rischio, cioè quando il valore atteso è sopra zero. È Bet quando supera anche le tue regole.</p><p>Il margine è quanto trattiene il bookmaker. È già dentro la quota, quindi il verdetto ne tiene conto. Un margine alto rende più difficile trovare valore: confronta un altro sito.</p>
   <h3>Le regole del verdetto</h3><p>È Bet solo con quota da 1,70 in su e con il vantaggio minimo che scegli qui. Il vantaggio è la probabilità dell'app meno quella della quota.</p><div class="griglia"><label class="l">Minimo sui gol (punti)<input type="number" id="sg" min="0.5" max="30" step="0.5" value="${soglie().gol}"></label><label class="l">Minimo sugli altri mercati (punti)<input type="number" id="sa" min="0.5" max="30" step="0.5" value="${soglie().altri}"></label></div><p class="mu" style="margin:10px 0">Consigliati: 1,5 sui gol, già corretti con le quote di mercato. Sugli altri, più alzi il minimo e più scarti gli errori di stima.</p><p>Lo stake va dall'1% al 20% del bankroll di partenza, in base al vantaggio. Il bankroll lo scegli tu, nella scheda partita o in Risultati.</p></div>`;
   for (const [id, k] of [['sg', 'gol'], ['sa', 'altri']]) $(id).oninput = e => { const v = +e.target.value; if (!(v > 0 && v <= 30)) return; scrivi(K_SOGLIE, { ...soglie(), [k]: v }); if (S && $('q')) aggiorna(); };
   memo.met = 1;
