@@ -25,6 +25,8 @@ with sync_playwright() as p:
                 assert 'Value bet' in t and 'Margine' in t, (k, lato, t)
         v = pg.evaluate("[valuta(.7,2).no===''&&valuta(.7,2).stake>=.01, valuta(.3,2).no!=='', valuta(.9,1.5).no!=='', valuta(.99,2).stake<=.2]")
         assert all(v), v
+        f = pg.evaluate("[[.53,2],[.58,2],[.65,2]].map(([p,q])=>{const v=valuta(p,q);return [v.fascia,+(v.pieno*100).toFixed(2),+(v.stake*100).toFixed(2)]})")
+        assert [x[0] for x in f] == ['basso', 'medio', 'alto'] and all(abs(x[2] - x[1] / 2) < .011 for x in f), f
         s = pg.evaluate("[['corner',6,4],['tiri',14,10],['sot',5,4]].map(([k,a,b])=>confronto(a,b,PARAMS[k].phiT).reduce((x,y)=>x+y,0))")
         assert all(abs(x - 1) < 1e-6 for x in s), s
         pg.screenshot(path=f'/tmp/prova-{nome}.png', full_page=True)
