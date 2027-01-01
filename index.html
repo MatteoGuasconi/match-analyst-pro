@@ -66,6 +66,7 @@ details{margin-top:20px;border-top:1px solid var(--riga);border-bottom:1px solid
 .cc{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;padding-bottom:16px}.cc h3{font-size:15px;margin:6px 0 4px}.ck{display:flex;gap:10px;align-items:center;min-height:36px;font-size:15px}.ck input{width:20px;height:20px;min-height:0;margin:0;flex:none;accent-color:var(--palla)}
 .griglia{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
 .vuoto{padding:30px 0;max-width:52ch}.vuoto .btn{margin-top:16px}
+.pari{text-align:center}.pari b{display:block;font-size:22px;font-weight:800}.tre{display:flex;gap:3px;height:34px;margin-top:20px}.tre i{flex:1 1 0;min-width:2px;background:var(--spento);border-radius:2px}.tre i:nth-child(2){opacity:.55}.tre i.acc{background:var(--palla)}
 /* registro */
 .barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px}.barra h2{margin-right:auto}.barra select{width:auto;margin:0}label.part{display:flex;align-items:center;gap:10px}.part input{width:120px;margin:0}
 .bet{display:grid;grid-template-columns:minmax(200px,1fr) 90px 100px 112px 124px 92px 84px;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--riga)}.bet b{font-weight:700}.bet input,.bet select{margin:0;min-height:42px}.bet .n{text-align:right}.bet small{display:block;color:var(--fumo);font-size:13px}.bet .btn{padding:0 10px;min-height:42px;font-size:14px}
@@ -230,7 +231,16 @@ const leggi = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? 
 const scrivi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { alert('Il browser non riesce a salvare i dati. Esporta un backup.'); return false; } };
 const K_BETS = 'matchAnalystData_bets', K_CSV = 'matchAnalystData_partite', K_BANK = 'matchAnalystData_bankroll';
 const RAW = 'https://raw.githubusercontent.com/matteoguasconi/match-analyst-pro/main/data/';
-const SOGLIA = 0.015; // vantaggio minimo per una Bet
+// Vantaggio minimo per una Bet, in punti: lo cambia l'utente dalla pagina Metodo
+const K_SOGLIE = 'matchAnalystData_soglie';
+const soglie = () => ({ gol: 1.5, altri: 5, ...leggi(K_SOGLIE, {}) });
+const soglia = () => soglie()[S.k === 'gol' ? 'gol' : 'altri'] / 100;
+const PIU = { corner: 'Più corner', tiri: 'Più tiri', sot: 'Più tiri in porta' };
+// Probabilita' che la casa ne faccia di piu', pari, trasferta di piu'
+function confronto(a, b, phi) {
+  let c = 0, x = 0, cb = 0; for (let i = 0; i < 70; i++) { const pa = pmf(i, a, phi), pb = pmf(i, b, phi); c += pa * cb; x += pa * pb; cb += pb; }
+  return [c, x, Math.max(0, 1 - c - x)];
+}
 const PESO = 0.15; // quanto conta il motore rispetto alle quote medie, sui gol
 
 // chi: 'sua' = agisce sulla squadra stessa, 'avv' = sull'avversaria, 'match' = su entrambe
@@ -351,20 +361,22 @@ $('scheda').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if ('indietro' in d) { $('due').classList.remove('aperta'); scrollTo(0, 0); }
   else if (d.k) { S.k = d.k; S.lato = 'tot'; S.q = ''; if (d.k !== 'gioc') S.L = AUTO[d.k].tot[2]; else { S.m = 'sot_player'; S.L = .5; } favorito(); mercato(); b.scrollIntoView?.({ block: 'nearest', inline: 'center' }); }
-  else if (d.lato) { S.lato = d.lato; S.L = (d.lato === 'tot' ? AUTO[S.k].tot : AUTO[S.k].sq)[2]; S.q = ''; $('q').value = ''; $$('[data-lato]').forEach(x => x.classList.toggle('on', x === b)); favorito(); aggiorna(); }
+  else if (d.lato) { S.lato = d.lato; if (d.lato !== 'chi') S.L = (d.lato === 'tot' ? AUTO[S.k].tot : AUTO[S.k].sq)[2]; S.q = ''; $('q').value = ''; $$('[data-lato]').forEach(x => x.classList.toggle('on', x === b)); favorito(); aggiorna(); }
   else if (d.dir) { S.dir = d.dir; S.q = ''; $('q').value = ''; aggiorna(); }
   else if (d.sp) { sposta(S.L + +d.sp); }
   else if (d.add) { bets.unshift({ id: Date.now(), result: 'Attesa', tipo: d.add, ...ultima }); salva(); b.parentNode.innerHTML = `<b>Registrata ${d.add === 'Prova' ? 'come prova' : 'come reale'}.</b>`; }
 };
 function favorito() {
   if (S.k === 'gioc') return S.dir = 'Over';
-  const e = stima(S.k, S.g), P = PARAMS[S.k], t = S.lato === 'tot';
+  const e = stima(S.k, S.g), P = PARAMS[S.k];
+  if (S.lato === 'chi') return S.dir = e.lh >= e.la ? 'casa' : 'trasf';
+  const t = S.lato === 'tot';
   S.dir = probOver(S.L, t ? e.lh + e.la : S.lato === 'casa' ? e.lh : e.la, t ? P.phi : P.phiT) >= .5 ? 'Over' : 'Under';
 }
 function sposta(l) { const [a, b] = limiti(); l = Math.min(b, Math.max(a, l)); if (l === S.L) return; S.L = l; S.q = ''; $('q').value = ''; aggiorna(); }
 const limiti = () => S.k === 'gioc' ? [MAN[S.m].l[0], MAN[S.m].l.at(-1)] : S.lato === 'tot' ? AUTO[S.k].tot : AUTO[S.k].sq;
-const isto = `<div class="esiti"><button class="esito" data-dir="Under"><b id="pu"></b><span id="lu"></span></button><div class="linea"><button data-sp="-1" aria-label="Abbassa la linea">−</button><b id="ll"></b><button data-sp="1" aria-label="Alza la linea">+</button></div><button class="esito" data-dir="Over"><b id="po"></b><span id="lo"></span></button></div><div class="isto" id="isto" role="img"></div><div class="assi" id="assi" aria-hidden="true"></div>`;
-const quota = () => `<div class="quota"><label class="l">Quota del tuo bookmaker<input id="q" type="text" inputmode="decimal" autocomplete="off" placeholder="Es. 1,95"></label><div class="min"><span class="mu">Gioca solo da quota</span><b id="qm"></b></div><label class="l">Bankroll di partenza (€)<input id="bank" type="number" min="1" step="0.01" value="${esc(leggi(K_BANK, 1000))}"></label></div><div id="ver"></div><div id="note"></div>`;
+const isto = `<div id="blc" hidden><div class="esiti"><button class="esito" data-dir="casa"><b id="pc1"></b><span id="lc1"></span></button><div class="pari"><b id="pcx"></b><span class="mu">Pari</span></div><button class="esito" data-dir="trasf"><b id="pc2"></b><span id="lc2"></span></button></div><div class="tre" aria-hidden="true"><i></i><i></i><i></i></div></div><div id="bli"><div class="esiti"><button class="esito" data-dir="Under"><b id="pu"></b><span id="lu"></span></button><div class="linea"><button data-sp="-1" aria-label="Abbassa la linea">−</button><b id="ll"></b><button data-sp="1" aria-label="Alza la linea">+</button></div><button class="esito" data-dir="Over"><b id="po"></b><span id="lo"></span></button></div><div class="isto" id="isto" role="img"></div><div class="assi" id="assi" aria-hidden="true"></div></div>`;
+const quota = () => `<div class="quota"><label class="l">Quota del tuo bookmaker<input id="q" type="text" inputmode="decimal" autocomplete="off" placeholder="Es. 1,95"></label><div class="min"><span class="mu">Gioca solo da quota</span><b id="qm"></b><span class="mu" id="qs"></span></div><label class="l">Bankroll di partenza (€)<input id="bank" type="number" min="1" step="0.01" value="${esc(leggi(K_BANK, 1000))}"></label></div><div id="ver"></div><div id="note"></div>`;
 function mercato() {
   const k = S.k, { home, away } = S.g; $$('[data-k]').forEach(x => x.classList.toggle('on', x.dataset.k === k));
   const box = (x, i, s) => `<label class="ck"><input type="checkbox" data-i="${i}" data-s="${s}"><span>${esc(x[0])} (${x[1] > 0 ? '+' : ''}${Math.round(x[1] * 100)}%${x[2] === 'avv' ? ' agli avversari' : ''})</span></label>`;
@@ -377,7 +389,7 @@ function mercato() {
     c = m.c.map((x, i) => box(x, i, 'g')).join('');
   } else {
     const A = AUTO[k], sq = A.c.map((x, i) => [x, i]).filter(([x]) => x[2] !== 'match'), ma = A.c.map((x, i) => [x, i]).filter(([x]) => x[2] === 'match');
-    h = `<div class="seg"><button data-lato="tot" class="on">Partita</button><button data-lato="casa">${esc(home)}</button><button data-lato="trasf">${esc(away)}</button></div>`;
+    h = `<div class="seg"><button data-lato="tot" class="on">Partita</button><button data-lato="casa">${esc(home)}</button><button data-lato="trasf">${esc(away)}</button>${PIU[k] ? '<button data-lato="chi">Chi di più</button>' : ''}</div>`;
     c = (sq.length ? [['casa', home], ['trasf', away]].map(([s, n]) => `<div><h3>${esc(n)}</h3>${sq.map(([x, i]) => box(x, i, s)).join('')}</div>`).join('') : '') + (ma.length ? `<div><h3>Partita</h3>${ma.map(([x, i]) => box(x, i, 'match')).join('')}</div>` : '') +
       (k === 'cartellini' ? '<label class="l">Severità arbitro (1 è la media, 1,2 è severo)<input id="arb" type="number" step="0.01" min="0.5" max="2" value="1"></label>' : '');
   }
@@ -392,7 +404,7 @@ const val = (id, d) => $(id) ? +$(id).value || d : d;
 function aggiorna() {
   const sc = $$('#mk details input:checked').map(b => ({ x: (S.k === 'gioc' ? MAN[S.m] : AUTO[S.k]).c[b.dataset.i], s: b.dataset.s })), { g, k } = S, arb = val('arb', 1);
   S.corr = sc.map(({ x, s }) => x[0] + (s === 'casa' ? ' ' + g.home : s === 'trasf' ? ' ' + g.away : '')); if (arb !== 1) S.corr.push('Severità arbitro ' + lin(arb));
-  let mu0, phi = 1, e;
+  let mu0, phi = 1, e, C = null, C0;
   if (k === 'gioc') { mu0 = val('media', .01) * val('min', 90) / 90 * val('ratio', 1); S.mu = mu0 * arb * (1 + sc.reduce((a, c) => a + c.x[1], 0)); S.e = null; $('cosa').textContent = 'Gol attesi'; e = stima('gol', g); $('ah').textContent = nu(e.lh, 1); $('aa').textContent = nu(e.la, 1); }
   else {
     e = S.e = stima(k, g); let mc = 1, mt = 1;
@@ -400,10 +412,18 @@ function aggiorna() {
     const a = e.lh * mc * arb, b = e.la * mt * arb, t = (x, y) => S.lato === 'tot' ? x + y : S.lato === 'casa' ? x : y;
     mu0 = t(e.lh, e.la); S.mu = t(a, b); phi = S.lato === 'tot' ? PARAMS[k].phi : PARAMS[k].phiT;
     $('ah').textContent = nu(a, 1); $('aa').textContent = nu(b, 1); $('cosa').textContent = AUTO[k].att;
+    if (S.lato === 'chi') { C = confronto(a, b, PARAMS[k].phiT); C0 = confronto(e.lh, e.la, PARAMS[k].phiT); }
+  }
+  $('blc').hidden = !C; $('bli').hidden = !!C;
+  $$('.esito').forEach(x => { const on = x.dataset.dir === S.dir; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+  if (C) {
+    const i = S.dir === 'casa' ? 0 : 2; S.p = C[i]; S.p0 = C0[i];
+    $('pc1').textContent = pc(C[0]); $('pcx').textContent = pc(C[1]); $('pc2').textContent = pc(C[2]); $('lc1').textContent = `${PIU[k]} ${g.home}`; $('lc2').textContent = `${PIU[k]} ${g.away}`;
+    $$('.tre i').forEach((x, j) => { x.style.flexGrow = C[j]; x.classList.toggle('acc', j === i); });
+    return minima();
   }
   const o = probOver(S.L, S.mu, phi), o0 = probOver(S.L, mu0, phi); S.p = S.dir === 'Over' ? o : 1 - o; S.p0 = S.dir === 'Over' ? o0 : 1 - o0;
   $('po').textContent = pc(o); $('pu').textContent = pc(1 - o); $('ll').textContent = lin(S.L); $('lo').textContent = 'Over ' + lin(S.L); $('lu').textContent = 'Under ' + lin(S.L);
-  $$('.esito').forEach(x => { const on = x.dataset.dir === S.dir; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
   // istogramma
   const P = [], [la, lb] = limiti(); for (let i = 0, s = 0; i < 70 && (s < .996 || i <= lb + 1); i++) { P.push(pmf(i, S.mu, phi)); s += P[i]; }
   let da = 0, s = 0; while (da < Math.floor(la) && s + P[da] < .004) s += P[da++];
@@ -413,14 +433,17 @@ function aggiorna() {
   el.querySelector('.taglio').style.left = (Math.ceil(S.L) - da) / V.length * 100 + '%';
   el.setAttribute('aria-label', `Probabilità di ogni totale. Over ${lin(S.L)} ${pc(o)}, Under ${lin(S.L)} ${pc(1 - o)}.`);
   const st = Math.ceil(V.length / 16); $('assi').innerHTML = V.map((_, i) => `<span>${(i + da) % st ? '' : i + da}</span>`).join('');
-  const qm = S.p > SOGLIA + .005 ? Math.max(1.7, Math.ceil(100 / (S.p - SOGLIA) - 1e-9) / 100) : null; $('qm').textContent = qm && qm < 50 ? nu(qm) : 'Mai';
+  minima();
+}
+function minima() {
+  const qm = S.p > soglia() + .005 ? Math.max(1.7, Math.ceil(100 / (S.p - soglia()) - 1e-9) / 100) : null; $('qm').textContent = qm && qm < 50 ? nu(qm) : 'Mai'; $('qs').textContent = `vantaggio minimo ${lin(+(soglia() * 100).toFixed(1))} punti`;
   verdetto();
 }
 function valuta(p, q) {
   const edge = p - 1 / q, ev = p * q - 1; let no = '';
   if (q < 1.7) no = 'La quota è sotto 1,70: fuori dalle tue regole.';
   else if (ev <= 0) no = 'La quota paga meno del rischio.';
-  else if (edge < SOGLIA - 1e-9) no = 'Il vantaggio è sotto 1,5 punti.';
+  else if (edge < soglia() - 1e-9) no = `Il vantaggio è sotto il tuo minimo di ${lin(+(soglia() * 100).toFixed(1))} punti.`;
   const kelly = edge / (q - 1) / 2;
   return { edge, ev, no, stake: no ? 0 : Math.max(.01, Math.min(kelly, edge >= .07 ? .20 : .12)) };
 }
@@ -430,6 +453,7 @@ function verdetto() {
   if (k === 'gioc') N.push('La stima dipende dai numeri che inserisci e non è stata testata sullo storico.');
   else {
     if (k === 'gol') N.push(S.e.mercato ? `Stima corretta con le quote medie dei bookmaker, che danno l'Over 2,5 al ${pc(S.e.mercato)}. ${S.corr.length ? 'Le assenze già note sono di solito nel prezzo: non contarle due volte.' : ''}` : 'Per questa partita non ho le quote medie: sui gol la stima è meno precisa.');
+    else if (S.lato === 'chi') N.push(`Calcolato con il pari come esito a parte: se finisce pari, la giocata è persa. Controlla che su Betsson il mercato abbia anche il pari.`);
     else { const id = 'sc' + k + g.date, d = id in memo ? memo[id] : memo[id] = scarto(partite, k, g.date); if (d && (d > 0) === (S.dir === 'Under')) N.push(`Nelle ultime 160 partite ${AUTO[k].n.toLowerCase()} in media ${d > 0 ? 'sopra' : 'sotto'} la previsione di ${nu(Math.abs(d))} a partita. Diffida degli ${S.dir}.`); }
     [[g.home, S.e.nH], [g.away, S.e.nA]].forEach(([n, c]) => { if (c < 10) N.push(`${n}: ho solo ${c} partite, la stima è debole.`); });
   }
@@ -438,7 +462,7 @@ function verdetto() {
   $('note').innerHTML = N.map(x => `<p class="nota"><span>${esc(x)}</span></p>`).join('');
   if (!ok) { $('ver').innerHTML = ''; return; }
   const bank = +leggi(K_BANK, 1000) || 1000, chi = k === 'gioc' ? ' ' + ($('gioc').value.trim() || 'giocatore') : S.lato === 'tot' ? '' : ' ' + (S.lato === 'casa' ? g.home : g.away);
-  ultima = { date: g.date, match: g.home + ' vs ' + g.away, market: `${S.dir} ${S.L} ${(k === 'gioc' ? MAN[S.m].u : AUTO[k].n).toLowerCase()}${chi}`, quota: q, stake: +(v.stake * bank).toFixed(2), stake2: +(Math.min(v.stake, .02) * bank).toFixed(2), p: S.p, p0: S.p0, corr: S.corr, auto: k === 'gioc' ? null : { stat: k, lato: S.lato, dir: S.dir, linea: S.L, casa: g.home, tr: g.away } };
+  ultima = { date: g.date, match: g.home + ' vs ' + g.away, market: S.lato === 'chi' && k !== 'gioc' ? `${PIU[k]} ${S.dir === 'casa' ? g.home : g.away}` : `${S.dir} ${S.L} ${(k === 'gioc' ? MAN[S.m].u : AUTO[k].n).toLowerCase()}${chi}`, quota: q, stake: +(v.stake * bank).toFixed(2), stake2: +(Math.min(v.stake, .02) * bank).toFixed(2), p: S.p, p0: S.p0, corr: S.corr, auto: k === 'gioc' ? null : { stat: k, lato: S.lato, dir: S.dir, linea: S.L, casa: g.home, tr: g.away } };
   $('ver').innerHTML = `<div class="ver ${v.no ? '' : 'si'}" role="status"><div><strong>${v.no ? 'No bet' : 'Bet, punta ' + eur(ultima.stake)}</strong>${v.no || `${nu(v.stake * 100, 1)}% del bankroll`}</div><dl><div><dt>Quota giusta</dt><dd>${nu(1 / S.p)}</dd></div><div><dt>Vantaggio</dt><dd>${nu(v.edge * 100, 1)} punti</dd></div><div><dt>Valore atteso</dt><dd>${pc(v.ev, 1)}</dd></div></dl>${v.no ? '' : '<div class="az"><button class="btn p" data-add="Prova">Registra come prova</button><button class="btn" data-add="Reale">Registra come reale</button></div>'}</div>`;
 }
 
@@ -450,7 +474,7 @@ function chiudiAutomatiche() {
   for (const b of bets) {
     const a = b.auto; if (!a) continue;
     const m = partite.find(m => m.home === a.casa && m.away === a.tr && Math.abs(new Date(m.date) - new Date(b.date)) <= 3 * 864e5); if (!m) continue;
-    if (b.result === 'Attesa' && !b.mano && m.s[a.stat]) { const [h, t] = m.s[a.stat], n = a.lato === 'tot' ? h + t : a.lato === 'casa' ? h : t; b.result = (n > a.linea) === (a.dir === 'Over') ? 'Vinto' : 'Perso'; b.pl = pl(b); ch = true; }
+    if (b.result === 'Attesa' && !b.mano && m.s[a.stat]) { const [h, t] = m.s[a.stat], n = a.lato === 'tot' ? h + t : a.lato === 'casa' ? h : t; b.result = (a.lato === 'chi' ? (a.dir === 'casa' ? h > t : t > h) : (n > a.linea) === (a.dir === 'Over')) ? 'Vinto' : 'Perso'; b.pl = pl(b); ch = true; }
     if (!b.chiusura && m.closeOU && a.stat === 'gol' && a.lato === 'tot' && a.linea === 2.5) { b.chiusura = m.closeOU[a.dir === 'Over' ? 0 : 1]; ch = true; }
   }
   if (ch) scrivi(K_BETS, bets);
@@ -484,7 +508,7 @@ function kpi() {
   let h = '<div class="num">' + d('Bankroll attuale', eur(base + P), `${P < 0 ? '' : '+'}${eur(P)} rispetto alla partenza`, P) + d('Profitto', eur(P), `${c.length} ${c.length === 1 ? 'giocata chiusa' : 'giocate chiuse'}`, P) + d('ROI', st ? sg(P / st) : 'N.D.', 'sul totale puntato', P) + d('Vinte', pc(w / c.length), cp.length ? `previste ${pc(som(cp, b => b.p) / cp.length)}` : 'senza previsione') + d('Contro chiusura', ch.length ? sg(clv) : 'N.D.', `su ${ch.length} giocate`, clv) + d('Con tetto al 2%', c2.length ? eur(som(c2, b => pl(b, b.stake2))) : 'N.D.', c2.length ? `con i tuoi stake ${eur(som(c2, b => pl(b)))}` : 'non disponibile') + '</div>';
   const o = [...c].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.id - b.id); let s = 0; const Y = [0, ...o.map(b => s += pl(b))], a = Math.min(...Y), z = Math.max(...Y), y = v => 200 - (v - a) / (z - a || 1) * 180, pt = Y.map((v, i) => `${(i / (Y.length - 1) * 1000).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
   h += `<h3>Andamento del profitto</h3><svg class="curva" viewBox="0 0 1000 220" preserveAspectRatio="none" role="img" aria-label="Il profitto va da zero a ${eur(P)}"><path d="M0 ${y(0)}H1000" stroke="#3149ad" stroke-width="1.500" vector-effect="non-scaling-stroke"/><polyline points="${pt}" fill="none" stroke="#ffd60a" stroke-width="3.500" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
-  const G = {}; c.forEach(b => { const n = b.auto ? AUTO[b.auto.stat].n : 'Giocatori e altro'; (G[n] ??= []).push(b); });
+  const G = {}; c.forEach(b => { const n = b.auto ? (b.auto.lato === 'chi' ? PIU[b.auto.stat] : AUTO[b.auto.stat].n) : 'Giocatori e altro'; (G[n] ??= []).push(b); });
   h += `<h3>Per mercato</h3><div class="scroll"><table><tr><th>Mercato</th><th class="r">Giocate</th><th class="r">Vinte</th><th class="r">Previste</th><th class="r">ROI</th></tr>${Object.entries(G).map(([n, a]) => { const ap = a.filter(b => b.p), s = som(a, b => b.stake), r = som(a, b => pl(b)); return `<tr><td>${esc(n)}</td><td class="r">${a.length}</td><td class="r">${pc(a.filter(b => b.result === 'Vinto').length / a.length)}</td><td class="r">${ap.length ? pc(som(ap, b => b.p) / ap.length) : 'N.D.'}</td><td class="r ${cl(r)}">${s ? sg(r / s) : 'N.D.'}</td></tr>`; }).join('')}</table></div>${c.length < 100 ? '<p class="nota"><span>Hai meno di 100 giocate chiuse: questi numeri possono essere solo fortuna o sfortuna.</span></p>' : ''}`;
   $('kpi').innerHTML = h;
 }
@@ -500,7 +524,8 @@ function metodo() {
   $('metodo').innerHTML = `<h2>Come nascono i numeri</h2><div class="testo"><p style="margin-top:14px">L'app confronta attacco e difesa delle due squadre, pesa di più le partite recenti e segue il ritmo della stagione. Da lì calcola la probabilità di ogni totale.</p><p>Sui gol usa anche le quote medie dei bookmaker: nei test rendono la stima più precisa.</p>
   <h3>Quanto ci prende</h3><p>Previsioni ricalcolate sulle ultime ${u.length} partite, ognuna usando solo i dati disponibili prima del fischio d'inizio. Sui gol la tabella mostra il solo motore, senza la correzione delle quote.</p></div><div class="scroll" style="margin-top:14px"><table style="min-width:620px"><tr><th>Mercato</th><th>Quando l'Over è favorito</th><th>Quando è sfavorito</th></tr>${r}</table></div>
   <div class="testo"><h3>Cosa non sa fare</h3><p>Una probabilità precisa non basta per guadagnare: serve una quota più alta di quella giusta. Nei test sull'Over/Under 2,5 l'app non ha battuto il mercato. Su corner, tiri e cartellini mancano le quote storiche per verificarlo.</p><p>I mercati sui giocatori usano i numeri che inserisci tu e non sono stati testati.</p>
-  <h3>Le regole del verdetto</h3><p>È Bet solo con quota da 1,70 in su e almeno 1,5 punti di vantaggio. Lo stake va dall'1% al 20% del bankroll di partenza, in base al vantaggio. Il bankroll lo scegli tu, nella scheda partita o in Risultati.</p></div>`;
+  <h3>Le regole del verdetto</h3><p>È Bet solo con quota da 1,70 in su e con il vantaggio minimo che scegli qui. Il vantaggio è la probabilità dell'app meno quella della quota.</p><div class="griglia"><label class="l">Minimo sui gol (punti)<input type="number" id="sg" min="0.5" max="30" step="0.5" value="${soglie().gol}"></label><label class="l">Minimo sugli altri mercati (punti)<input type="number" id="sa" min="0.5" max="30" step="0.5" value="${soglie().altri}"></label></div><p class="mu" style="margin:10px 0">Consigliati: 1,5 sui gol, già corretti con le quote di mercato, e 5 sugli altri, dove questa correzione manca.</p><p>Lo stake va dall'1% al 20% del bankroll di partenza, in base al vantaggio. Il bankroll lo scegli tu, nella scheda partita o in Risultati.</p></div>`;
+  for (const [id, k] of [['sg', 'gol'], ['sa', 'altri']]) $(id).oninput = e => { const v = +e.target.value; if (!(v > 0 && v <= 30)) return; scrivi(K_SOGLIE, { ...soglie(), [k]: v }); if (S && $('q')) aggiorna(); };
   memo.met = 1;
 }
 function vai(t) { for (const x of ['gare', 'reg', 'ris', 'met']) $('v-' + x).hidden = x !== t; $$('nav button').forEach(b => { const on = b.dataset.t === t; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); }); if (t === 'met') metodo(); scrollTo(0, 0); }
