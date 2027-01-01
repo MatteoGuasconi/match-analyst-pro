@@ -236,6 +236,7 @@ const K_SOGLIE = 'matchAnalystData_soglie';
 const soglie = () => ({ gol: 1.5, altri: 3, ...leggi(K_SOGLIE, {}) });
 const soglia = () => soglie()[S.k === 'gol' ? 'gol' : 'altri'] / 100;
 const K_ASS = 'matchAnalystData_assenti', assenti = t => leggi(K_ASS, {})[t] || '';
+const K_ROSA = 'matchAnalystData_rosa', rosa = t => +leggi(K_ROSA, {})[t] || 0, conRosa = k => k === 'tiri' || k === 'sot';
 const PIU = { corner: 'Più corner', tiri: 'Più tiri', sot: 'Più tiri in porta' };
 // Probabilita' che la casa ne faccia di piu', pari, trasferta di piu'
 function confronto(a, b, phi) {
@@ -275,7 +276,7 @@ function leggiProssime(text) {
   return l.slice(1).map(c => Object.fromEntries(h.map((k, i) => [k, c[i]]))).filter(r => r.Div === 'I1' && r.HomeTeam && /^\d+\/\d+\/\d+$/.test(r.Date || '')).map(r => {
     const [g, m, a] = r.Date.split('/'), [hh, mm] = (r.Time || '').split(':'), o = +r['Avg>2.5'], u = +r['Avg<2.5'];
     // la fonte usa l'ora inglese: in Italia e' sempre un'ora avanti
-    return { date: `${a.length === 2 ? '20' + a : a}-${m.padStart(2, '0')}-${g.padStart(2, '0')}`, ora: mm ? `${String((+hh + 1) % 24).padStart(2, '0')}:${mm}` : '', home: r.HomeTeam.trim(), away: r.AwayTeam.trim(), ou: o > 1 && u > 1 ? [o, u] : null };
+    return { date: `${a.length === 2 ? '20' + a : a}-${m.padStart(2, '0')}-${g.padStart(2, '0')}`, ora: mm ? `${String((+hh + 1) % 24).padStart(2, '0')}:${mm}` : '', home: r.HomeTeam.trim(), away: r.AwayTeam.trim(), ou: o > 1 && u > 1 ? [o, u] : null, x12: [+r.AvgH, +r.AvgD, +r.AvgA].every(v => v > 1) ? [+r.AvgH, +r.AvgD, +r.AvgA] : null };
   }).sort((x, y) => (x.date + x.ora + x.home < y.date + y.ora + y.home ? -1 : 1));
 }
 async function prendi(f) { for (const b of [RAW, 'data/']) try { const r = await fetch(b + f, { cache: 'no-cache' }); if (r.ok) return await r.text(); } catch {} return ''; }
@@ -306,6 +307,12 @@ function stima(k, g) {
     const [o, u] = g.ou, p = (1 / o) / (1 / o + 1 / u); let a = .2, b = 8;
     for (let i = 0; i < 40; i++) { const m = (a + b) / 2; probOver(2.5, m, 1) < p ? a = m : b = m; }
     const mu = e.lh + e.la, f = Math.pow(a / mu, 1 - PESO); e.lh *= f; e.la *= f; e.mercato = p;
+    // Le quote 1X2 dicono come si dividono i gol tra le due squadre: sentono subito cessioni e infortuni
+    if (g.x12) {
+      const t = g.x12.reduce((s, v) => s + 1 / v, 0), d = (1 / g.x12[0] - 1 / g.x12[2]) / t, T = e.lh + e.la; let lo = .02, hi = .98;
+      for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2, c = confronto(T * m, T * (1 - m), 1); c[0] - c[2] < d ? lo = m : hi = m; }
+      const q = 1 / (1 + Math.exp(-(PESO * Math.log(e.lh / e.la) + (1 - PESO) * Math.log(lo / (1 - lo))))); e.lh = T * q; e.la = T * (1 - q);
+    }
   }
   return memo[id] = e;
 }
@@ -394,11 +401,11 @@ function mercato() {
     c = (sq.length ? [['casa', home], ['trasf', away]].map(([s, n]) => `<div><h3>${esc(n)}</h3>${sq.map(([x, i]) => box(x, i, s)).join('')}</div>`).join('') : '') + (ma.length ? `<div><h3>Partita</h3>${ma.map(([x, i]) => box(x, i, 'match')).join('')}</div>` : '') +
       (k === 'cartellini' ? '<label class="l">Severità arbitro (1 è la media, 1,2 è severo)<input id="arb" type="number" step="0.01" min="0.5" max="2" value="1"></label>' : '');
   }
-  $('mk').innerHTML = h + isto + quota() + `<details${assenti(home) || assenti(away) ? ' open' : ''}><summary>Assenze e contesto</summary><div class="cc">${[home, away].map((t, i) => `<label class="l">Assenti ${esc(t)}<input class="ass" data-t="${i}" autocomplete="off" placeholder="Es. Rossi fino al 20/01" value="${esc(assenti(t))}"></label>`).join('')}<p class="mu" style="grid-column:1/-1">I nomi restano salvati per la squadra. Per cambiare le percentuali usa le caselle.</p>${c}</div></details>`;
+  $('mk').innerHTML = h + isto + quota() + `<details${assenti(home) || assenti(away) || (conRosa(k) && (rosa(home) || rosa(away))) ? ' open' : ''}><summary>Assenze e contesto</summary><div class="cc">${[home, away].map((t, i) => `<label class="l">Assenti ${esc(t)}<input class="ass" data-t="${i}" autocomplete="off" placeholder="Es. Rossi fino al 20/01" value="${esc(assenti(t))}"></label>`).join('')}<p class="mu" style="grid-column:1/-1">I nomi restano salvati per la squadra. Per cambiare le percentuali usa le caselle.</p>${conRosa(k) ? [home, away].map((t, i) => `<label class="l">Rosa cambiata, tiri ${esc(t)} (%)<input class="rosa" data-t="${i}" type="number" min="-40" max="40" step="1" placeholder="Es. -6" value="${rosa(t) || ''}"></label>`).join('') + '<p class="mu" style="grid-column:1/-1">Per cessioni e acquisti importanti. Resta salvata finché non la togli.</p>' : ''}${c}</div></details>`;
   if ($('man')) $('man').onchange = e => { S.m = e.target.value; S.L = MAN[S.m].l[0]; mercato(); };
   const el = $('isto'), muovi = e => { const r = el.getBoundingClientRect(), v = S.da + Math.round((e.clientX - r.left) / r.width * S.n) - .5; sposta(v); };
   el.onpointerdown = e => { el.setPointerCapture(e.pointerId); muovi(e); }; el.onpointermove = e => { if (e.buttons) muovi(e); };
-  $('mk').oninput = e => { if (e.target.id === 'man') return; if (e.target.matches('.ass')) { const a = leggi(K_ASS, {}), t = e.target.dataset.t === '0' ? home : away; a[t] = e.target.value.trim(); if (!a[t]) delete a[t]; return scrivi(K_ASS, a); } if (e.target.id === 'q') { S.q = e.target.value; verdetto(); } else { if (e.target.id === 'bank' && +e.target.value > 0) { scrivi(K_BANK, +e.target.value); kpi(); } aggiorna(); } };
+  $('mk').oninput = e => { if (e.target.id === 'man') return; if (e.target.matches('.rosa')) { const a = leggi(K_ROSA, {}), t = e.target.dataset.t === '0' ? home : away, v = Math.max(-40, Math.min(40, +e.target.value || 0)); if (v) a[t] = v; else delete a[t]; scrivi(K_ROSA, a); return aggiorna(); } if (e.target.matches('.ass')) { const a = leggi(K_ASS, {}), t = e.target.dataset.t === '0' ? home : away; a[t] = e.target.value.trim(); if (!a[t]) delete a[t]; return scrivi(K_ASS, a); } if (e.target.id === 'q') { S.q = e.target.value; verdetto(); } else { if (e.target.id === 'bank' && +e.target.value > 0) { scrivi(K_BANK, +e.target.value); kpi(); } aggiorna(); } };
   aggiorna();
 }
 const val = (id, d) => $(id) ? +$(id).value || d : d;
@@ -410,6 +417,7 @@ function aggiorna() {
   else {
     e = S.e = stima(k, g); let mc = 1, mt = 1;
     sc.forEach(({ x, s }) => { if (x[2] === 'match') { mc += x[1]; mt += x[1]; } else if ((x[2] === 'sua') === (s === 'casa')) mc += x[1]; else mt += x[1]; });
+    if (conRosa(k)) [g.home, g.away].forEach((t, i) => { const v = rosa(t); if (!v) return; i ? mt += v / 100 : mc += v / 100; S.corr.push(`Rosa ${t} ${v > 0 ? '+' : ''}${v}%`); });
     const a = e.lh * mc * arb, b = e.la * mt * arb, t = (x, y) => S.lato === 'tot' ? x + y : S.lato === 'casa' ? x : y;
     mu0 = t(e.lh, e.la); S.mu = t(a, b); phi = S.lato === 'tot' ? PARAMS[k].phi : PARAMS[k].phiT;
     $('ah').textContent = nu(a, 1); $('aa').textContent = nu(b, 1); $('cosa').textContent = AUTO[k].att;
@@ -453,12 +461,12 @@ function verdetto() {
   const ok = q > 1 && q < 1000, v = ok ? valuta(S.p, q) : null, b = ok ? valuta(S.p0, q) : null;
   if (k === 'gioc') N.push('La stima dipende dai numeri che inserisci e non è stata testata sullo storico.');
   else {
-    if (k === 'gol') N.push(S.e.mercato ? `Stima corretta con le quote medie dei bookmaker, che danno l'Over 2,5 al ${pc(S.e.mercato)}. ${S.corr.length ? 'Le assenze già note sono di solito nel prezzo: non contarle due volte.' : ''}` : 'Per questa partita non ho le quote medie: sui gol la stima è meno precisa.');
+    if (k === 'gol') N.push(S.e.mercato ? `Stima corretta con le quote medie dei bookmaker, che danno l'Over 2,5 al ${pc(S.e.mercato)}${g.x12 ? ' e tengono conto anche di 1X2' : ''}. ${S.corr.length ? 'Le assenze già note sono di solito nel prezzo: non contarle due volte.' : ''}` : 'Per questa partita non ho le quote medie: sui gol la stima è meno precisa.');
     else if (S.lato === 'chi') { if (S.dir !== 'pari') N.push('Se finisce pari, la giocata è persa.'); }
     else { const id = 'sc' + k + g.date, d = id in memo ? memo[id] : memo[id] = scarto(partite, k, g.date); if (d && (d > 0) === (S.dir === 'Under')) N.push(`Nelle ultime 160 partite ${AUTO[k].n.toLowerCase()} in media ${d > 0 ? 'sopra' : 'sotto'} la previsione di ${nu(Math.abs(d))} a partita. Diffida degli ${S.dir}.`); }
     [[g.home, S.e.nH], [g.away, S.e.nA]].forEach(([n, c]) => { if (c < 10) N.push(`${n}: ho solo ${c} partite, la stima è debole.`); });
   }
-  if (v && !v.no && b.no) N.unshift('Senza assenze e contesto sarebbe No bet: questa giocata nasce solo dalle tue spunte.');
+  if (v && !v.no && b.no) N.unshift('Senza assenze e contesto sarebbe No bet: questa giocata nasce solo dalle tue correzioni.');
   if (v && v.edge >= .15) N.unshift('Vantaggio enorme: di solito è un errore. Ricontrolla quota, linea e formazioni.');
   $('note').innerHTML = N.map(x => `<p class="nota"><span>${esc(x)}</span></p>`).join('');
   if (!ok) { $('ver').innerHTML = ''; return; }
