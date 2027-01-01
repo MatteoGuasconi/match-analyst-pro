@@ -458,7 +458,9 @@ function valuta(p, q) {
   else if (ev <= 0) no = 'La quota paga meno del rischio.';
   else if (edge < soglia() - 1e-9) no = `Il vantaggio è sotto il tuo minimo di ${lin(+(soglia() * 100).toFixed(1))} punti.`;
   const kelly = edge / (q - 1) / 2;
-  return { edge, ev, no, stake: no ? 0 : Math.max(.01, Math.min(kelly, edge >= .07 ? .20 : .12)) };
+  // Fascia dal vantaggio, punto nella fascia dal valore atteso: EV / (quota - 1) / 2, tenuto tra minimo e massimo
+  const [fascia, min, max] = edge > .10 ? ['alto', .13, .20] : edge > .05 ? ['medio', .06, .12] : ['basso', .01, .05];
+  return { edge, ev, no, fascia, stake: no ? 0 : Math.max(min, Math.min(kelly, max)), troppo: !no && Math.max(min, Math.min(kelly, max)) > 4 * kelly };
 }
 function verdetto() {
   const q = parseFloat(String(S.q).replace(',', '.')), { g, k } = S, N = [];
@@ -471,6 +473,7 @@ function verdetto() {
     [[g.home, S.e.nH], [g.away, S.e.nA]].forEach(([n, c]) => { if (c < 10) N.push(`${n}: ho solo ${c} partite, la stima è debole.`); });
   }
   if (v && !v.no && b.no) N.unshift('Senza assenze e contesto sarebbe No bet: questa giocata nasce solo dalle tue correzioni.');
+  if (v && v.troppo) N.unshift('Puntata troppo alta per questa quota: ripetuta nel tempo fa scendere il bankroll anche se la stima è giusta.');
   if (v && v.edge >= .15) N.unshift('Vantaggio enorme: di solito è un errore. Ricontrolla quota, linea e formazioni.');
   $('note').innerHTML = N.map(x => `<p class="nota"><span>${esc(x)}</span></p>`).join('');
   // margine: serve la quota di tutti gli esiti, sullo stesso bookmaker
@@ -480,7 +483,7 @@ function verdetto() {
   if (!ok) { $('ver').innerHTML = ''; return; }
   const bank = +leggi(K_BANK, 1000) || 1000, chi = k === 'gioc' ? ' ' + ($('gioc').value.trim() || 'giocatore') : S.lato === 'tot' ? '' : ' ' + (S.lato === 'casa' ? g.home : g.away);
   ultima = { date: g.date, match: g.home + ' vs ' + g.away, market: S.lato === 'chi' && k !== 'gioc' ? S.dir === 'pari' ? `${PIU[k]}: X` : `${PIU[k]} ${S.dir === 'casa' ? g.home : g.away}` : `${S.dir} ${S.L} ${(k === 'gioc' ? MAN[S.m].u : AUTO[k].n).toLowerCase()}${chi}`, quota: q, stake: +(v.stake * bank).toFixed(2), stake2: +(Math.min(v.stake, .02) * bank).toFixed(2), p: S.p, p0: S.p0, margine: mg === null ? null : +mg.toFixed(4), corr: S.corr, auto: k === 'gioc' ? null : { stat: k, lato: S.lato, dir: S.dir, linea: S.L, casa: g.home, tr: g.away } };
-  $('ver').innerHTML = `<div class="ver ${v.no ? '' : 'si'}" role="status"><div><strong>${v.no ? 'No bet' : 'Bet, punta ' + eur(ultima.stake)}</strong>${v.no || `${nu(v.stake * 100, 1)}% del bankroll`}</div><div class="val"><span>Value bet</span><b>${v.ev <= 0 ? 'No' : v.no ? 'Sì, ma fuori regole' : 'Sì'}</b></div><dl><div><dt>Quota giusta</dt><dd>${nu(1 / S.p)}</dd></div><div><dt>Vantaggio</dt><dd>${nu(v.edge * 100, 1)} punti</dd></div><div><dt>Valore atteso</dt><dd>${pc(v.ev, 1)}</dd></div></dl>${v.no ? '' : '<div class="az"><button class="btn p" data-add="Prova">Registra come prova</button><button class="btn" data-add="Reale">Registra come reale</button></div>'}</div>${boxM}`;
+  $('ver').innerHTML = `<div class="ver ${v.no ? '' : 'si'}" role="status"><div><strong>${v.no ? 'No bet' : 'Bet, punta ' + eur(ultima.stake)}</strong>${v.no || `Stake ${v.fascia}: ${nu(v.stake * 100, 1)}% del bankroll`}</div><div class="val"><span>Value bet</span><b>${v.ev <= 0 ? 'No' : v.no ? 'Sì, ma fuori regole' : 'Sì'}</b></div><dl><div><dt>Quota giusta</dt><dd>${nu(1 / S.p)}</dd></div><div><dt>Vantaggio</dt><dd>${nu(v.edge * 100, 1)} punti</dd></div><div><dt>Valore atteso</dt><dd>${pc(v.ev, 1)}</dd></div></dl>${v.no ? '' : '<div class="az"><button class="btn p" data-add="Prova">Registra come prova</button><button class="btn" data-add="Reale">Registra come reale</button></div>'}</div>${boxM}`;
 }
 
 // ---------- registro ----------
@@ -542,7 +545,7 @@ function metodo() {
   <h3>Quanto ci prende</h3><p>Previsioni ricalcolate sulle ultime ${u.length} partite, ognuna usando solo i dati disponibili prima del fischio d'inizio. Sui gol la tabella mostra il solo motore, senza la correzione delle quote.</p></div><div class="scroll" style="margin-top:14px"><table style="min-width:620px"><tr><th>Mercato</th><th>Quando l'Over è favorito</th><th>Quando è sfavorito</th></tr>${r}</table></div>
   <div class="testo"><h3>Cosa non sa fare</h3><p>Una probabilità precisa non basta per guadagnare: serve una quota più alta di quella giusta. Nei test sull'Over/Under 2,5 l'app non ha battuto il mercato. Su corner, tiri e cartellini mancano le quote storiche per verificarlo.</p><p>I mercati sui giocatori usano i numeri che inserisci tu e non sono stati testati.</p>
   <h3>Value bet e margine</h3><p>È una value bet quando la quota paga più del rischio, cioè quando il valore atteso è sopra zero. È Bet quando supera anche le tue regole.</p><p>Il margine è quanto trattiene il bookmaker. È già dentro la quota, quindi il verdetto ne tiene conto. Un margine alto rende più difficile trovare valore: confronta un altro sito.</p>
-  <h3>Le regole del verdetto</h3><p>È Bet solo con quota da 1,70 in su e con il vantaggio minimo che scegli qui. Il vantaggio è la probabilità dell'app meno quella della quota.</p><div class="griglia"><label class="l">Minimo sui gol (punti)<input type="number" id="sg" min="0.5" max="30" step="0.5" value="${soglie().gol}"></label><label class="l">Minimo sugli altri mercati (punti)<input type="number" id="sa" min="0.5" max="30" step="0.5" value="${soglie().altri}"></label></div><p class="mu" style="margin:10px 0">Consigliati: 1,5 sui gol, già corretti con le quote di mercato. Sugli altri, più alzi il minimo e più scarti gli errori di stima.</p><p>Lo stake va dall'1% al 20% del bankroll di partenza, in base al vantaggio. Il bankroll lo scegli tu, nella scheda partita o in Risultati.</p></div>`;
+  <h3>Le regole del verdetto</h3><p>È Bet solo con quota da 1,70 in su e con il vantaggio minimo che scegli qui. Il vantaggio è la probabilità dell'app meno quella della quota.</p><div class="griglia"><label class="l">Minimo sui gol (punti)<input type="number" id="sg" min="0.5" max="30" step="0.5" value="${soglie().gol}"></label><label class="l">Minimo sugli altri mercati (punti)<input type="number" id="sa" min="0.5" max="30" step="0.5" value="${soglie().altri}"></label></div><p class="mu" style="margin:10px 0">Consigliati: 1,5 sui gol, già corretti con le quote di mercato. Sugli altri, più alzi il minimo e più scarti gli errori di stima.</p><p>Lo stake ha tre fasce, in base al vantaggio: basso 1-5% fino a 5 punti, medio 6-12% da 5 a 10 punti, alto 13-20% sopra i 10 punti. Dentro la fascia decide il valore atteso rapportato alla quota. Si calcola sul bankroll di partenza, che scegli tu nella scheda partita o in Risultati.</p></div>`;
   for (const [id, k] of [['sg', 'gol'], ['sa', 'altri']]) $(id).oninput = e => { const v = +e.target.value; if (!(v > 0 && v <= 30)) return; scrivi(K_SOGLIE, { ...soglie(), [k]: v }); if (S && $('q')) aggiorna(); };
   memo.met = 1;
 }
