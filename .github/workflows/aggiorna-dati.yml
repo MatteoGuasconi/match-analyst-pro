@@ -2,7 +2,9 @@ name: Aggiorna dati Serie A
 
 on:
   schedule:
-    - cron: "17 5 * * *"
+    - cron: "23 1 * * *"
+    - cron: "41 7 * * *"
+    - cron: "52 15 * * *"
   workflow_dispatch:
   push:
     paths:
@@ -31,6 +33,11 @@ jobs:
           }
           scarica "$(cod $((Y-1)))" precedente.csv || true
           scarica "$(cod $Y)" corrente.csv || [ -f data/corrente.csv ]
+          # Prossime partite di Serie A con le quote medie
+          if curl -fsSL --retry 3 -A "Mozilla/5.0" -o tmp.csv "https://www.football-data.co.uk/fixtures.csv" && head -1 tmp.csv | grep -q "HomeTeam"; then
+            awk -F, 'NR==1 || $1=="I1"' tmp.csv > data/prossime.csv; echo "Prossime: $(($(wc -l < data/prossime.csv)-1))"
+          else echo "::warning::Calendario non scaricato, tengo il vecchio"; fi
+          rm -f tmp.csv
       - name: Salva se ci sono novita
         run: |
           git config user.name "aggiorna-dati"
